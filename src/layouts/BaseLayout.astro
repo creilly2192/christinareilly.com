@@ -74,6 +74,22 @@ import Footer from "../components/Footer/Footer.astro";
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {
+      /* Cloudflare Web Analytics: cookie-free page-view beacon. is:inline so
+        Astro leaves the external script tag as-is instead of bundling it;
+        PROD-only so local dev visits aren't counted. The token is public by
+        design (it ships in every page), so it isn't kept as a secret. */
+    }
+    {
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "f0d48281765445f8b9a916fe57ff4bee"}'
+        />
+      )
+    }
   </head>
   <body>
     <main>
