@@ -1,0 +1,312 @@
+// Rare find reveals — ported from the design canvas's Rare component (Claude
+// wrote these at Christina's request, like the rest of the snack page; a
+// starting point to tweak). Colors are the design's own; every text color
+// is ≥ 5.2:1 on what's behind it (the wallpaper's stars included), hovers included (which, as everywhere on
+// this page, only change the background color).
+@use "../../../styles/motion" as *;
+@use "../../../styles/internet-snacks/visually-hidden" as *;
+
+$coal: #2b2725;
+$cream: var(--snack-color-cream); // #f4e8cf
+$fortune-red: #a8322c;
+
+.snack-rare {
+  position: relative;
+  width: 100%;
+  font-family: var(--snack-font-body);
+  color: var(--snack-color-ink);
+
+  // Unwraps from the top edge each time it's shown, like the coupons.
+  @include motion-safe {
+    transform-origin: 50% 0;
+    animation: snack-rare-unwrap 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  // ===== Shared: "★ RARE FIND · 1 IN 25 ★" =====
+  &__header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 14px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    // Deviation from the design: its #6e5219 drops to 4.3:1 where the text
+    // crosses the wallpaper's stars and dots; this darker shade of the same
+    // brown is ≥ 5.4:1 everywhere on the wallpaper.
+    color: #5c4415;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  &__star {
+    width: 14px;
+    fill: var(--snack-color-gold);
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: 400;
+
+    // Focus lands here (from script) when the find is revealed; same
+    // treatment as the coupon titles.
+    &:focus-visible {
+      outline-offset: 6px;
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  &__back {
+    min-height: 46px;
+    font-family: var(--snack-font-body);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: var(--snack-hover-transition);
+  }
+
+  &__hidden {
+    @include visually-hidden;
+  }
+
+  // ===== Lump of Coal =====
+  &__card {
+    overflow: hidden;
+    color: $cream;
+    background: $coal;
+    background-image: radial-gradient(
+      circle,
+      rgb(255 255 255 / 6%) 1px,
+      transparent 1.5px
+    );
+    background-size: 9px 9px;
+    border-radius: 6px;
+    box-shadow: 0 22px 40px -18px rgb(42 26 23 / 60%);
+  }
+
+  &__tease {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 20px 24px 0;
+  }
+
+  &__struck {
+    font-family: var(--snack-font-script);
+    font-size: 20px;
+    text-decoration: line-through;
+    text-decoration-color: #e26a6a;
+    text-decoration-thickness: 3px;
+  }
+
+  &__aside {
+    display: inline-block;
+    font-family: var(--snack-font-hand);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--snack-color-blush);
+    rotate: -5deg;
+  }
+
+  &__coal {
+    display: block;
+    width: 150px;
+    margin: 14px auto 4px;
+  }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 24px 18px;
+    text-align: center;
+  }
+
+  &--coal &__title {
+    font-family: var(--snack-font-serif);
+    font-size: 32px;
+    line-height: 1.1;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #d9cdb6;
+  }
+
+  &__prize {
+    padding: 14px 16px;
+    margin: 0 20px 18px;
+    border: 1.5px dashed rgb(244 232 207 / 35%);
+    border-radius: 4px;
+  }
+
+  &__kicker {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    color: var(--snack-color-gold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  &__prize-title {
+    margin: 6px 0 0;
+    font-family: var(--snack-font-serif);
+    font-size: 22px;
+  }
+
+  &__by {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: #bfb29c;
+  }
+
+  &__prize-text {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #d9cdb6;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 20px 22px;
+  }
+
+  &__cta {
+    display: flex;
+    flex: 1 1 120px;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 700;
+    color: $coal;
+    text-decoration: none;
+    background: $cream;
+    border-radius: 999px;
+    transition: var(--snack-hover-transition);
+
+    &:hover {
+      background: var(--snack-color-cream-hover);
+    }
+  }
+
+  // The dark card needs a light focus ring (the page's green would vanish).
+  &__card :focus-visible {
+    outline-color: $cream;
+  }
+
+  &--coal &__back {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: $cream;
+    background: transparent;
+    border: 1.5px solid $cream;
+
+    &:hover {
+      background: rgb(255 255 255 / 12%);
+    }
+  }
+
+  // ===== Fortune Cookie =====
+  &__fortune {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+
+  &__cookie {
+    display: block;
+    width: 210px;
+  }
+
+  &__slip {
+    align-self: stretch;
+    padding: 24px 26px 20px;
+    color: $fortune-red;
+    text-align: center;
+    background: #fff;
+    box-shadow:
+      0 14px 26px -14px rgb(42 26 23 / 45%),
+      0 0 0 1px rgb(42 26 23 / 6%);
+    rotate: -1.5deg;
+  }
+
+  &--fortune &__title {
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  &__fortune-text {
+    margin: 12px 0 16px;
+    font-family: var(--snack-font-serif);
+    font-size: 25px;
+    line-height: 1.3;
+  }
+
+  &__numbers {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+    padding-top: 12px;
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-top: 1.5px dashed rgb(168 50 44 / 35%);
+  }
+
+  &__note {
+    max-width: 300px;
+    margin: 4px 0 0;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    // Deviation from the design: ink-mute (#6b5b50) is 3.9:1 over the
+    // wallpaper's stars; ink-soft is ≥ 6.4:1.
+    color: var(--snack-color-ink-soft);
+    text-align: center;
+  }
+
+  &--fortune &__back {
+    align-self: stretch;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--snack-color-coupon);
+    background: $fortune-red;
+    border: 0;
+
+    &:hover {
+      background: color-mix(in srgb, #{$fortune-red} 82%, #000);
+    }
+  }
+}
+
+@keyframes snack-rare-unwrap {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-75deg) scale(0.92);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

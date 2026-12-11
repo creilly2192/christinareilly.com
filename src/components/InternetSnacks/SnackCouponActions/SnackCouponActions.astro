@@ -1,0 +1,37 @@
+---
+// The prize card's two buttons — the item's link and "Back to the machine" —
+// shared by all six SnackCoupon variants, which each place it somewhere
+// different inside their own card.
+//
+// No styles of its own: every card styles these differently, so the rules
+// live in SnackCoupon.scss under each --kind modifier, wrapped in :global()
+// (a parent's scoped selectors can't otherwise reach a child component's
+// elements — see the Astro scoping notes in CLAUDE.md). The script finds the
+// back button by .snack-coupon__back, so the class names stay in that block.
+type Props = {
+  title: string; // the item's title, added to the link's accessible name
+  cta: string;
+  href: string;
+};
+
+const { title, cta, href } = Astro.props;
+---
+
+<div class="snack-coupon__actions">
+  {
+    /* The hidden text gives each link a unique name ("Get recipe,
+      Champurrado, opens in a new tab") instead of thirty bare "Get recipe"s;
+      the visible text still starts the name, so voice control matches it. */
+  }
+  <a class="snack-coupon__cta" href={href} target="_blank" rel="noopener">
+    {cta}
+    <span class="snack-coupon__hidden">{`, ${title}, opens in a new tab`}</span>
+  </a>
+  {
+    /* Only useful with JS (it closes the card and returns to the machine),
+      so it starts hidden; the script un-hides it. */
+  }
+  <button type="button" class="snack-coupon__back" hidden>
+    Back to the machine
+  </button>
+</div>

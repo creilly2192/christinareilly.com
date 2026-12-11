@@ -598,4 +598,146 @@
     letter-spacing: 0.12em;
     color: #6b5b50;
   }
+
+  // ===== Rare finds (tray only) =====
+  // ===== Rare · Lump of Coal — frosted gift bag with a red tie =====
+  &--coal &__bag-top {
+    position: absolute;
+    top: 0;
+    right: 1em;
+    left: 1em;
+    height: 2.2em;
+    background: rgb(244 248 250 / 60%);
+    clip-path: polygon(
+      0 100%,
+      0 35%,
+      10% 0,
+      20% 35%,
+      30% 0,
+      40% 35%,
+      50% 0,
+      60% 35%,
+      70% 0,
+      80% 35%,
+      90% 0,
+      100% 35%,
+      100% 100%
+    );
+  }
+
+  &--coal &__bag {
+    position: absolute;
+    inset: 2em 0.6em 0;
+    background: rgb(244 248 250 / 42%);
+    border: 0.1em solid rgb(255 255 255 / 80%);
+    border-radius: 0.4em 0.4em 0.8em 0.8em;
+    box-shadow: inset 0.7em 0 0 rgb(255 255 255 / 30%);
+  }
+
+  &--coal &__tie {
+    position: absolute;
+    top: 1.55em;
+    left: 4.4em;
+    width: 3.2em;
+    height: 0.7em;
+    background: #a8322c;
+    border-radius: 0.35em;
+    rotate: -6deg;
+  }
+
+  &--coal &__art {
+    position: absolute;
+    top: 4.4em;
+    left: 1.6em;
+    width: 8.8em;
+  }
+
+  &--coal &__tag {
+    position: absolute;
+    right: 1.6em;
+    bottom: 0.9em;
+    left: 1.6em;
+    display: flex;
+    flex-direction: column;
+    padding: 0.4em 0.2em;
+    background: #f4e8cf;
+    border-radius: 0.2em;
+    box-shadow: 0 0.1em 0.25em rgb(0 0 0 / 30%);
+    rotate: -3deg;
+  }
+
+  &--coal &__name {
+    font-family: var(--snack-font-display);
+    font-size: 1em;
+    line-height: 1;
+    color: #2a2624;
+  }
+
+  &--coal &__label {
+    margin-top: 0.3em;
+    font-size: 0.46em;
+    letter-spacing: 0.12em;
+    color: #6b5b50;
+  }
+
+  // ===== Rare · Fortune Cookie — white crimped wrapper =====
+  &--fortune &__body {
+    position: absolute;
+    inset: 2em 0.3em 1.6em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    align-items: center;
+    justify-content: center;
+    background: #fffdf8;
+    box-shadow: inset 0 0 0 0.15em #f0e3cf;
+    // Crimped ends top and bottom, as in the design.
+    clip-path: polygon(
+      0 0,
+      3% 4%,
+      6% 0,
+      9% 4%,
+      12% 0,
+      15% 4%,
+      18% 0,
+      82% 0,
+      85% 4%,
+      88% 0,
+      91% 4%,
+      94% 0,
+      97% 4%,
+      100% 0,
+      100% 100%,
+      97% 96%,
+      94% 100%,
+      91% 96%,
+      88% 100%,
+      85% 96%,
+      82% 100%,
+      18% 100%,
+      15% 96%,
+      12% 100%,
+      9% 96%,
+      6% 100%,
+      3% 96%,
+      0 100%
+    );
+  }
+
+  &--fortune &__name {
+    font-family: var(--snack-font-display);
+    font-size: 1.05em;
+    line-height: 1;
+    color: #a8322c;
+  }
+
+  &--fortune &__art {
+    width: 7.6em;
+  }
+
+  &--fortune &__label {
+    font-size: 0.5em;
+    letter-spacing: 0.14em;
+    color: #a8322c;
+  }
 }

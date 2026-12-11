@@ -17,6 +17,7 @@
 // desktop is up to CSS.
 import SnackCoupon from "../SnackCoupon/SnackCoupon.astro";
 import SnackPack from "../SnackPack/SnackPack.astro";
+import SnackRare from "../SnackRare/SnackRare.astro";
 import type { SnackCategory } from "../../../data/snacks";
 
 type Props = {
@@ -74,6 +75,10 @@ const { categories } = Astro.props;
       </section>
     ))
   }
+
+  {/* Rare finds: JS only, shown in place of a coupon (see SnackRare). */}
+  <SnackRare kind="coal" />
+  <SnackRare kind="fortune" />
 </section>
 
 <style lang="scss">

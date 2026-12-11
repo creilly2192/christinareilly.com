@@ -1,22 +1,52 @@
-// Snack coupon — ported from the design canvas's Coupon component (Claude
-// wrote these at Christina's request; a starting point to tweak).
-// Per-category colors come in as custom properties on .snack-coupon:
-// --snack-coupon-color (header, kicker, badge, CTA) and --snack-coupon-tint
-// (art panel). Every category color clears 4.5:1 on the coupon paper and
-// against the cream text set on it.
+// Snack prize cards — ported from the design canvas's Coupon component, one
+// look per shelf (Claude wrote these at Christina's request; a starting
+// point to tweak). Each card's palette comes from the design, under its
+// --kind modifier. Every text color is ≥ 4.5:1 on what's behind it,
+// including button hovers (which, as everywhere on this page, only change
+// the background color).
+//
+// The two buttons come from the SnackCouponActions child component, so their
+// rules use :global() — Astro's scoping can't otherwise reach a child's
+// elements.
+@use "sass:list";
+@use "sass:math";
 @use "../../../styles/motion" as *;
 @use "../../../styles/internet-snacks/visually-hidden" as *;
+
+// A receipt edge: $n zigzag teeth, $depth deep, along the top and bottom.
+// The outline runs left to right along the top, then right to left along
+// the bottom ($n should be even, so both edges end on a tooth's tip).
+@function zigzag($n, $depth) {
+  $points: ();
+
+  @for $i from 0 through $n {
+    $y: 0;
+
+    @if $i % 2 == 1 {
+      $y: $depth;
+    }
+
+    $points: list.append($points, math.percentage(math.div($i, $n)) $y, comma);
+  }
+
+  @for $i from $n through 0 {
+    $y: 100%;
+
+    @if $i % 2 == 1 {
+      $y: calc(100% - #{$depth});
+    }
+
+    $points: list.append($points, math.percentage(math.div($i, $n)) $y, comma);
+  }
+
+  @return polygon($points);
+}
 
 .snack-coupon {
   position: relative;
   width: 100%;
   font-family: var(--snack-font-body);
   color: var(--snack-color-ink);
-  background: var(--snack-color-coupon);
-  border-radius: 4px;
-  box-shadow:
-    0 22px 40px -18px rgb(42 26 23 / 45%),
-    0 1px 2px rgb(42 26 23 / 15%);
 
   // Unwraps (flips down from the top edge) each time it's shown; CSS
   // animations restart whenever an element goes from hidden to shown.
@@ -25,134 +55,18 @@
     animation: snack-unwrap 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  // ===== Header: wavy bottom edge =====
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 54px;
-    padding: 0 22px 8px;
-    color: var(--snack-color-cream);
-    background: var(--snack-coupon-color);
-    border-radius: 4px 4px 0 0;
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% 82%,
-      95% 100%,
-      90% 82%,
-      85% 100%,
-      80% 82%,
-      75% 100%,
-      70% 82%,
-      65% 100%,
-      60% 82%,
-      55% 100%,
-      50% 82%,
-      45% 100%,
-      40% 82%,
-      35% 100%,
-      30% 82%,
-      25% 100%,
-      20% 82%,
-      15% 100%,
-      10% 82%,
-      5% 100%,
-      0 82%
-    );
-  }
-
-  &__prize {
+  p,
+  figure {
     margin: 0;
-    font-family: var(--snack-font-script);
-    font-size: 20px;
   }
 
-  &__number {
-    margin: 0;
-    font-family: var(--snack-font-mono);
-    font-size: 12px;
-    letter-spacing: 0.16em;
-  }
-
-  // ===== Body =====
-  &__body {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px 24px 20px;
-  }
-
-  &__kicker {
-    margin: 0;
-    font-family: var(--snack-font-mono);
-    font-size: 11px;
-    color: var(--snack-coupon-color);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  &__art {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 168px;
-    overflow: hidden;
-    background: var(--snack-coupon-tint);
-    border-radius: 3px;
-  }
-
-  &__stripes {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      -45deg,
-      rgb(255 255 255 / 35%) 0 10px,
-      transparent 10px 20px
-    );
-  }
-
-  &__badge {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 112px;
-    height: 112px;
-    margin: 0;
-    color: var(--snack-color-cream);
-    background: var(--snack-coupon-color);
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 6px var(--snack-color-coupon),
-      0 0 0 7px var(--snack-coupon-color);
-  }
-
-  &__badge-text {
-    font-family: var(--snack-font-display);
-    font-size: 22px;
-    line-height: 1;
-  }
-
-  &__badge-sub {
-    margin-top: 5px;
-    font-family: var(--snack-font-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-  }
-
+  // ===== Shared: title focus =====
   &__title {
-    margin: 6px 0 0;
-    font-family: var(--snack-font-serif);
-    font-size: 30px;
     font-weight: 400;
-    line-height: 1.08;
 
     // Focus lands here (from script) after unwrapping. Mouse/touch users get
-    // no ring; keyboard users keep the page's focus ring, with extra offset:
-    // the page's 3px sat tight against the 30px serif.
+    // no ring; keyboard users keep the page's focus ring, with extra offset
+    // so it doesn't sit tight against the big serif.
     &:focus-visible {
       outline-offset: 6px;
     }
@@ -162,47 +76,19 @@
     }
   }
 
-  &__by {
-    margin: 0;
-    font-family: var(--snack-font-mono);
-    font-size: 13px;
-    line-height: 1.4;
-    color: #5a4a40;
-  }
-
-  &__description {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: #3a2c26;
-  }
-
-  // ===== Perforation: dashed tear line =====
-  // (The design also punched two round notches at its ends. Removed: they
-  // were solid wallpaper-colored circles, which didn't match the patterned
-  // wallpaper behind the coupon.)
-  &__perforation {
-    position: relative;
+  &__rule {
     height: 0;
-    margin: 0 16px;
-    border-top: 2px dashed rgb(42 26 23 / 25%);
+    border: 0;
   }
 
-  // ===== Footer =====
-  &__footer {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 24px 18px;
-  }
-
-  &__actions {
+  // ===== Shared: the two buttons (SnackCouponActions) =====
+  :global(.snack-coupon__actions) {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
   }
 
-  &__cta {
+  :global(.snack-coupon__cta) {
     display: flex;
     flex: 1 1 120px;
     align-items: center;
@@ -210,49 +96,750 @@
     min-height: 46px;
     font-size: 15px;
     font-weight: 700;
-    color: var(--snack-color-coupon);
     text-decoration: none;
-    background: var(--snack-coupon-color);
     border-radius: 999px;
     transition: var(--snack-hover-transition);
-
-    // Each category's own color, darkened (cream text stays ≥ 7.9:1).
-    &:hover {
-      background: color-mix(in srgb, var(--snack-coupon-color) 82%, #000);
-    }
   }
 
-  &__back {
+  :global(.snack-coupon__back) {
     flex: 0 0 auto;
     min-height: 46px;
     padding: 0 16px;
     font-family: var(--snack-font-body);
     font-size: 14px;
     font-weight: 500;
-    color: var(--snack-color-ink);
+    color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1.5px solid var(--snack-color-ink);
+    border: 1.5px solid currentcolor;
     border-radius: 999px;
     transition: var(--snack-hover-transition);
+  }
 
-    &:hover {
-      background: var(--snack-color-hover-tint);
+  // Extra link text for screen readers only (see SnackCouponActions).
+  :global(.snack-coupon__hidden) {
+    @include visually-hidden;
+  }
+
+  // ===== A1 · Cookie Jar — gift tag on a string =====
+  &--cookie {
+    padding-top: 30px;
+    filter: drop-shadow(0 18px 22px rgb(42 26 23 / 28%));
+  }
+
+  &--cookie &__string {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    width: 140px;
+    margin-left: -70px;
+  }
+
+  // (The design punched a hole at the top of the tag; left out, like the
+  // old coupon's notches — a solid circle can't match the wallpaper.)
+  &--cookie &__card {
+    position: relative;
+    padding: 64px 26px 24px;
+    text-align: center;
+    background: #e9b9be
+      radial-gradient(circle, rgb(255 255 255 / 22%) 1.2px, transparent 1.6px) 0
+      0 / 14px 14px;
+    clip-path: polygon(
+      0 52px,
+      52px 0,
+      calc(100% - 52px) 0,
+      100% 52px,
+      100% 100%,
+      0 100%
+    );
+  }
+
+  &--cookie &__kicker {
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    color: #7a1f2b;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+
+  &--cookie &__title {
+    margin: 12px 0 0;
+    font-family: var(--snack-font-script);
+    font-size: 28px;
+    line-height: 1.12;
+    color: #7a1f2b;
+  }
+
+  &--cookie &__by {
+    margin-top: 8px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: #5a2a2a;
+  }
+
+  &--cookie &__wave {
+    display: block;
+    width: 120px;
+    margin: 14px auto 12px;
+  }
+
+  &--cookie &__description {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #4a2226;
+  }
+
+  &--cookie &__stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    margin: 20px auto 0;
+    color: #7a1f2b;
+    border: 2px solid #7a1f2b;
+    border-radius: 50%;
+    rotate: -8deg;
+  }
+
+  &--cookie &__stamp-text {
+    font-family: var(--snack-font-display);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  &--cookie &__stamp-sub {
+    margin-top: 4px;
+    font-family: var(--snack-font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+
+  // ===== A2 · Warm Sips — café receipt with zigzag edges =====
+  &--sips {
+    filter: drop-shadow(0 18px 22px rgb(42 26 23 / 25%));
+  }
+
+  &--sips &__card {
+    padding: 34px 28px 36px;
+    font-family: var(--snack-font-mono);
+    color: #1f3a4a;
+    background: #fffdf8;
+    clip-path: zigzag(24, 8px);
+  }
+
+  &--sips &__header {
+    text-align: center;
+  }
+
+  &--sips &__icon {
+    display: block;
+    width: 46px;
+    margin: 0 auto;
+  }
+
+  &--sips &__name {
+    margin-top: 6px;
+    font-family: var(--snack-font-display);
+    font-size: 22px;
+    color: #1f5a73;
+  }
+
+  &--sips &__meta {
+    margin-top: 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  &--sips &__rule {
+    margin: 16px 0;
+    border-top: 1.5px dashed rgb(31 58 74 / 35%);
+  }
+
+  &--sips &__rule--total {
+    margin-bottom: 10px;
+  }
+
+  &--sips &__line {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  &--sips &__qty,
+  &--sips &__price {
+    flex-shrink: 0;
+  }
+
+  &--sips &__title {
+    flex: 1;
+    margin: 0;
+    font: inherit;
+  }
+
+  &--sips &__by {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #4a6070;
+
+    & + .snack-coupon__by {
+      margin-top: 2px;
     }
   }
 
-  &__fine-print {
-    margin: 0;
+  &--sips &__description {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  &--sips &__total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  &--sips &__barcode {
+    display: block;
+    width: 150px;
+    height: 26px;
+    margin: 18px auto 4px;
+    background: repeating-linear-gradient(
+      90deg,
+      #1f3a4a 0 2px,
+      transparent 2px 4px,
+      #1f3a4a 4px 7px,
+      transparent 7px 9px,
+      #1f3a4a 9px 10px,
+      transparent 10px 13px,
+      #1f3a4a 13px 17px,
+      transparent 17px 19px,
+      #1f3a4a 19px 20px,
+      transparent 20px 24px
+    );
+  }
+
+  &--sips &__thanks {
+    font-size: 10px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+  }
+
+  &--sips :global(.snack-coupon__actions) {
+    margin-top: 18px;
+    font-family: var(--snack-font-body);
+  }
+
+  &--sips :global(.snack-coupon__cta) {
+    color: #fffdf8;
+    background: #1f5a73;
+    border-radius: 6px;
+
+    &:hover {
+      background: color-mix(in srgb, #1f5a73 82%, #000);
+    }
+  }
+
+  &--sips :global(.snack-coupon__back) {
+    padding: 0 14px;
+    border-radius: 6px;
+
+    &:hover {
+      background: rgb(31 58 74 / 8%);
+    }
+  }
+
+  // ===== A3 · Comfort Bites — takeout order ticket with a stub =====
+  // The cream dots are kept at 10% (the design's 14%) so the small cream
+  // text over them stays above 4.5:1 (4.63 at a dot's center).
+  &--comfort {
+    overflow: hidden;
+    color: #f4e8cf;
+    background: #a8322c
+      radial-gradient(circle, rgb(244 232 207 / 10%) 1.4px, transparent 1.8px) 0
+      0 / 12px 12px;
+    border-radius: 6px;
+    box-shadow: 0 22px 40px -18px rgb(42 26 23 / 55%);
+  }
+
+  &--comfort &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 20px 22px 14px;
+  }
+
+  &--comfort &__order {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &--comfort &__order-label {
     font-family: var(--snack-font-mono);
-    font-size: 10.5px;
-    color: var(--snack-color-ink-mute);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+
+  &--comfort &__order-number {
+    font-family: var(--snack-font-display);
+    font-size: 52px;
+    line-height: 1;
+  }
+
+  &--comfort &__icon {
+    display: block;
+    width: 64px;
+  }
+
+  &--comfort &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 18px 16px;
+    margin: 0 14px;
+    color: #2a1a17;
+    background: #f4e8cf;
+    border-radius: 4px;
+  }
+
+  &--comfort &__kicker {
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    color: #a8322c;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+
+  &--comfort &__title {
+    margin: 0;
+    font-family: var(--snack-font-serif);
+    font-size: 34px;
+    line-height: 1.05;
+  }
+
+  &--comfort &__by {
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: #5a4a40;
+  }
+
+  &--comfort &__description {
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3a2c26;
+  }
+
+  // (The design punched notches at both ends of this line; left out, like
+  // the old coupon's.)
+  &--comfort &__rule {
+    margin: 18px 0 0;
+    border-top: 2px dashed rgb(244 232 207 / 50%);
+  }
+
+  &--comfort &__stub {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 22px 20px;
+  }
+
+  &--comfort &__stub-note {
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+
+  &--comfort :global(.snack-coupon__cta) {
+    color: #a8322c;
+    background: #f4e8cf;
+
+    &:hover {
+      background: var(--snack-color-cream-hover);
+    }
+  }
+
+  // Darkens on hover (a light tint would pull the cream text under 4.5:1).
+  &--comfort :global(.snack-coupon__back):hover {
+    background: rgb(0 0 0 / 15%);
+  }
+
+  // ===== B1 · Around the Table — gilt-bordered menu card =====
+  // Double gold rule drawn with box-shadows; the margin leaves room for them.
+  &--table {
+    width: auto;
+    padding: 34px 30px 26px;
+    margin: 8px;
+    text-align: center;
+    background: #fbf5e8;
+    box-shadow:
+      0 0 0 1px #c9a55a,
+      0 0 0 7px #fbf5e8,
+      0 0 0 8px #c9a55a,
+      0 24px 40px -14px rgb(42 26 23 / 45%);
+  }
+
+  &--table &__ornament {
+    display: block;
+    width: 160px;
+    margin: 0 auto;
+  }
+
+  &--table &__kicker {
+    margin-top: 14px;
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    color: #2f4a3a;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+  }
+
+  &--table &__shelf {
+    margin-top: 6px;
+    font-family: var(--snack-font-script);
+    font-size: 24px;
+    color: #7a1f2b;
+  }
+
+  &--table &__title {
+    margin: 16px 0 0;
+    font-family: var(--snack-font-serif);
+    font-size: 32px;
+    line-height: 1.1;
+    color: #2f4a3a;
+  }
+
+  &--table &__by {
+    margin-top: 8px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: #5a4a40;
+  }
+
+  &--table &__plates {
+    display: block;
+    width: 150px;
+    margin: 18px auto;
+  }
+
+  &--table &__description {
+    font-family: var(--snack-font-serif);
+    font-size: 17px;
+    line-height: 1.5;
+    color: #3a2c26;
+  }
+
+  // ===== B2 · Festive Fizz — cross-hatched party card =====
+  &--fizz {
+    padding: 14px;
+    background: #e9b9be;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        rgb(255 255 255 / 20%) 0 1px,
+        transparent 1px 18px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        rgb(255 255 255 / 20%) 0 1px,
+        transparent 1px 18px
+      );
+    box-shadow: 0 20px 34px -16px rgb(42 26 23 / 45%);
+  }
+
+  &--fizz &__ring {
+    position: absolute;
+    top: 60px;
+    right: -18px;
+    width: 120px;
+    height: 120px;
+    pointer-events: none;
+    border: 6px solid rgb(122 31 43 / 12%);
+    border-radius: 50%;
+  }
+
+  &--fizz &__frame {
+    position: relative;
+    padding: 26px 22px 20px;
+    text-align: center;
+    border: 2px dashed rgb(122 31 43 / 40%);
+  }
+
+  &--fizz &__icon {
+    display: block;
+    width: 70px;
+    margin: 0 auto;
+  }
+
+  &--fizz &__kicker {
+    margin-top: 6px;
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    color: #7a1f2b;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+  }
+
+  &--fizz &__title {
+    margin: 12px 0 0;
+    font-family: var(--snack-font-serif);
+    font-size: 34px;
+    line-height: 1.05;
+    color: #7a1f2b;
+  }
+
+  &--fizz &__by {
+    margin-top: 8px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: #5a2a2a;
+  }
+
+  &--fizz &__description {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #4a2226;
+  }
+
+  &--fizz &__script {
+    display: inline-block;
+    margin-top: 14px;
+    font-family: var(--snack-font-script);
+    font-size: 18px;
+    color: #2f4a3a;
+    rotate: -4deg;
+  }
+
+  &--fizz :global(.snack-coupon__actions) {
+    margin-top: 18px;
+  }
+
+  // ===== B3 · Kitchen Curiosities — torn cookbook page =====
+  &--curio {
+    filter: drop-shadow(0 18px 22px rgb(42 26 23 / 28%));
+  }
+
+  // Torn bottom edge: the design's fixed jag depths, right to left.
+  &--curio &__card {
+    padding: 24px 26px 40px;
+    color: #3a2c26;
+    background: #f3e6c8;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - 7px),
+      94.1% calc(100% - 3px),
+      88.2% calc(100% - 9px),
+      82.4% calc(100% - 6px),
+      76.5% calc(100% - 4px),
+      70.6% calc(100% - 12px),
+      64.7% calc(100% - 2px),
+      58.8% calc(100% - 8px),
+      52.9% calc(100% - 5px),
+      47.1% calc(100% - 10px),
+      41.2% calc(100% - 1px),
+      35.3% calc(100% - 7px),
+      29.4% calc(100% - 3px),
+      23.5% calc(100% - 11px),
+      17.6% calc(100% - 4px),
+      11.8% calc(100% - 9px),
+      5.9% calc(100% - 2px),
+      0 calc(100% - 6px)
+    );
+  }
+
+  &--curio &__header {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    color: #6e5219;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    border-bottom: 3px double rgb(110 82 25 / 50%);
+  }
+
+  &--curio &__figure {
+    margin-top: 16px;
+  }
+
+  &--curio &__plate {
+    padding: 10px;
+    background: #f8eed6;
+    border: 1px solid rgb(58 44 38 / 50%);
+
+    svg {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  &--curio &__caption {
+    margin-top: 6px;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    color: #6e5219;
     text-align: center;
     letter-spacing: 0.08em;
   }
 
-  // Extra link text for screen readers only (see the CTA comment).
-  &__hidden {
-    @include visually-hidden;
+  &--curio &__title {
+    margin: 18px 0 0;
+    font-family: var(--snack-font-serif);
+    font-size: 28px;
+    line-height: 1.12;
+  }
+
+  &--curio &__by {
+    margin-top: 6px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: #5a4a40;
+  }
+
+  // Drop cap via ::first-letter, so the word isn't split in the markup (a
+  // screen reader reads the description whole).
+  &--curio &__description {
+    margin-top: 12px;
+    font-family: var(--snack-font-serif);
+    font-size: 16px;
+    line-height: 1.55;
+
+    &::first-letter {
+      float: left;
+      margin: 4px 8px 0 0;
+      font-family: var(--snack-font-display);
+      font-size: 44px;
+      line-height: 0.9;
+      color: #6e5219;
+    }
+  }
+
+  &--curio :global(.snack-coupon__actions) {
+    clear: both;
+    margin-top: 18px;
+  }
+
+  &--curio :global(.snack-coupon__cta) {
+    color: #f3e6c8;
+    background: #3a2c26;
+    border-radius: 3px;
+
+    &:hover {
+      background: color-mix(in srgb, #3a2c26 82%, #000);
+    }
+  }
+
+  &--curio :global(.snack-coupon__back) {
+    padding: 0 14px;
+    border-radius: 3px;
+
+    &:hover {
+      background: rgb(58 44 38 / 8%);
+    }
+  }
+
+  &--curio &__folio {
+    margin-top: 14px;
+    font-family: var(--snack-font-serif);
+    font-size: 13px;
+    color: #6e5219;
+    text-align: center;
+  }
+
+  // ===== Cards with a text-link "Back" (Cookie Jar, Around the Table) =====
+  // The design stacks a full-width link over an underlined text button.
+  &--cookie :global(.snack-coupon__actions),
+  &--table :global(.snack-coupon__actions) {
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+
+  &--cookie :global(.snack-coupon__actions) {
+    margin-top: 20px;
+  }
+
+  &--table :global(.snack-coupon__actions) {
+    margin-top: 22px;
+  }
+
+  // (flex: none, since in a column the shared 120px flex-basis would be a
+  // height.)
+  &--cookie :global(.snack-coupon__cta),
+  &--table :global(.snack-coupon__cta) {
+    flex: none;
+    align-self: stretch;
+  }
+
+  &--cookie :global(.snack-coupon__back),
+  &--table :global(.snack-coupon__back) {
+    min-height: 44px;
+    padding: 0 12px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    border: 0;
+    border-radius: 4px;
+  }
+
+  &--cookie :global(.snack-coupon__cta),
+  &--fizz :global(.snack-coupon__cta) {
+    color: #fbf5e8;
+    background: #7a1f2b;
+
+    &:hover {
+      background: color-mix(in srgb, #7a1f2b 82%, #000);
+    }
+  }
+
+  &--cookie :global(.snack-coupon__back),
+  &--fizz :global(.snack-coupon__back) {
+    color: #7a1f2b;
+
+    &:hover {
+      background: rgb(122 31 43 / 10%);
+    }
+  }
+
+  // Around the Table's link is an outlined, letter-spaced menu button.
+  &--table :global(.snack-coupon__cta) {
+    font-family: var(--snack-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: #2f4a3a;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    border: 1.5px solid #2f4a3a;
+    border-radius: 0;
+
+    &:hover {
+      background: rgb(47 74 58 / 8%);
+    }
+  }
+
+  &--table :global(.snack-coupon__back) {
+    color: #2f4a3a;
+
+    &:hover {
+      background: rgb(47 74 58 / 8%);
+    }
   }
 }
 

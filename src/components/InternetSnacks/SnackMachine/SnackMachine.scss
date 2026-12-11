@@ -5,7 +5,8 @@
 //
 // State hooks set by the script (machine.ts): [data-phase] and [data-code]
 // on .snack-machine, .snack-machine__slot--active on the slot being vended,
-// .snack-machine__key--lit on the keys spelling the code.
+// .snack-machine__key--lit on the keys spelling the code, and [data-rare]
+// ("coal", "fortune" or empty) while a rare find is in play.
 //
 // Motion: every animation is inside `motion-safe`, so reduced-motion users
 // get the end states only (the script also skips its timers for them).
@@ -521,6 +522,15 @@ $tray: #0e1411;
     visibility: hidden;
   }
 
+  // A rare find in the tray: the tray glows LED amber. (The LED reads
+  // "RARE!" and the hint "RARE FIND! TAP IT", set by the script.)
+  &[data-phase="tray"]:not([data-rare=""]) &__tray {
+    box-shadow:
+      inset 0 14px 20px rgb(0 0 0 / 70%),
+      inset 0 0 0 2px $led,
+      0 0 24px $led;
+  }
+
   // Screen-reader-only announcer: read but never shown.
   &__status {
     @include visually-hidden;
@@ -568,6 +578,17 @@ $tray: #0e1411;
     &[data-phase="tray"] &__light,
     &[data-phase="tray"] &__unwrap-hint {
       animation: snack-blink 0.8s steps(2) 5;
+    }
+
+    // Rare find: the sign's bulbs chase, every other one out of step. The
+    // design runs them forever; like every blink here, they stop (after
+    // 4s) and stay lit.
+    &[data-phase="tray"]:not([data-rare=""]) &__bulb {
+      animation: snack-blink 0.5s steps(2) 8;
+
+      &:nth-child(even) {
+        animation-delay: 0.25s;
+      }
     }
   }
 

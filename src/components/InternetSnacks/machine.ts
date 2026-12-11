@@ -16,6 +16,12 @@
 // Each slot draws from its own pool of coupons with no repeats: a shuffled
 // queue per slot, refilled (and reshuffled) once it runs out.
 //
+// Rare finds: each vend first rolls for one (odds from the rare tray packs'
+// `data-odds`, i.e. src/data/snacks.ts). A rare drop shows its own pack in
+// the tray and its own reveal (.snack-rare) instead of a coupon, and doesn't
+// use up a coupon from the slot's pool. `data-rare` on .snack-machine holds
+// the find while it's in play, so CSS can light the machine up for it.
+//
 // `export {}` makes this file a module, so its top-level names (machine,
 // announcer…) stay private instead of clashing with browser globals.
 export {};
@@ -87,7 +93,9 @@ if (
   // ===== State =====
   let phase: Phase = "idle";
   let code = ""; // "", "A", or a full code like "A2"
-  let coupon: HTMLElement | null = null; // the coupon vended this round
+  let coupon: HTMLElement | null = null; // the last coupon vended
+  let rare = ""; // "", or the rare find vended this round ("coal"…)
+  let prize: HTMLElement | null = null; // what this round reveals
   let soundOn = false;
   let timer: number | undefined;
 
@@ -100,6 +108,12 @@ if (
   const allCoupons = Array.from(
     prizes.querySelectorAll<HTMLElement>(".snack-coupon"),
   );
+  const rareReveals = Array.from(
+    prizes.querySelectorAll<HTMLElement>(".snack-rare"),
+  );
+  const rarePacks = Array.from(
+    takeButton.querySelectorAll<HTMLElement>(".snack-machine__tray-pack"),
+  ).filter((pack) => pack.dataset.rare);
 
   const slotFor = (c: string) => slots.find((s) => s.dataset.code === c);
   const shelfFor = (c: string) => slotFor(c)?.dataset.shelf ?? c;
@@ -135,6 +149,23 @@ if (
     queues.set(c, queue);
     return next;
   };
+
+  // ===== Rare finds =====
+  // One roll per vend: each find gets its own 1-in-N slice of [0, 1), in
+  // order, so with 25 and 30 it's coal 4%, fortune 3.3%, a snack otherwise.
+  const rollRare = (): string => {
+    const roll = Math.random();
+    let chance = 0;
+    for (const pack of rarePacks) {
+      const odds = Number(pack.dataset.odds);
+      if (odds > 0) chance += 1 / odds;
+      if (roll < chance) return pack.dataset.rare ?? "";
+    }
+    return "";
+  };
+
+  const rareName = (kind: string) =>
+    rarePacks.find((pack) => pack.dataset.rare === kind)?.dataset.name ?? kind;
 
   // ===== Sound: tiny square-wave blips, off by default =====
   let audio: AudioContext | undefined;
@@ -173,6 +204,7 @@ if (
   const render = () => {
     machine.dataset.phase = phase;
     machine.dataset.code = code;
+    machine.dataset.rare = rare;
     // Mirrored on the page root so the layout can react too: on narrow
     // screens the coupon replaces the machine once it's "revealed".
     page.dataset.phase = phase;
@@ -182,7 +214,9 @@ if (
         ? `${code}_`
         : phase === "selected"
           ? code
-          : LED_TEXT[phase];
+          : phase === "tray" && rare
+            ? "RARE!"
+            : LED_TEXT[phase];
 
     // Light up the keys that spell the current code while it's in play.
     const live = phase !== "idle" && phase !== "revealed";
@@ -213,23 +247,31 @@ if (
     takeButton
       .querySelectorAll<HTMLElement>(".snack-machine__tray-pack")
       .forEach((pack) => {
-        pack.hidden = pack.dataset.code !== code;
+        // Shelf packs have a data-code, rare packs a data-rare.
+        pack.hidden = rare
+          ? pack.dataset.rare !== rare
+          : pack.dataset.code !== code;
       });
     if (inTray) {
       takeButton.setAttribute(
         "aria-label",
-        `Take your ${shelfFor(code)} from the tray and unwrap it`,
+        `Take your ${rare ? rareName(rare) : shelfFor(code)} from the tray and unwrap it`,
       );
+      unwrapHint.textContent = rare ? "RARE FIND! TAP IT" : "TAP TO UNWRAP";
     }
 
     // Coupon area: the placeholder until something's unwrapped, then only
-    // that coupon (and its category, so its h2 stays in the outline).
-    const showing = phase === "revealed" ? coupon : null;
+    // that coupon (and its category, so its h2 stays in the outline), or
+    // the rare find's reveal (which has its own h2).
+    const showing = phase === "revealed" ? prize : null;
     placeholder.hidden = showing !== null;
     categories.forEach((category) => {
-      category.hidden = !showing || category.dataset.code !== code;
+      category.hidden = !showing || !!rare || category.dataset.code !== code;
     });
     allCoupons.forEach((el) => {
+      el.hidden = el !== showing;
+    });
+    rareReveals.forEach((el) => {
       el.hidden = el !== showing;
     });
   };
@@ -241,7 +283,16 @@ if (
     if (phase !== "idle" && phase !== "entering") return;
     const rm = reducedMotion();
     code = c;
-    coupon = nextCoupon(c);
+    const rolled = rollRare();
+    const rareReveal = rareReveals.find((el) => el.dataset.rare === rolled);
+    if (rareReveal) {
+      rare = rolled;
+      prize = rareReveal;
+    } else {
+      rare = "";
+      coupon = nextCoupon(c);
+      prize = coupon;
+    }
     phase = "selected";
     render();
     blip(880);
@@ -257,7 +308,11 @@ if (
             phase = "tray";
             render();
             blip(120, 0.08);
-            announce("Your snack is in the tray.");
+            announce(
+              rare
+                ? `Rare find! A ${rareName(rare)} is in the tray.`
+                : "Your snack is in the tray.",
+            );
             // Keyboard users land right on the next step.
             takeButton.focus();
           },
@@ -269,7 +324,7 @@ if (
   };
 
   const take = () => {
-    if (phase !== "tray" || !coupon) return;
+    if (phase !== "tray" || !prize) return;
     blip(520, 0.12);
     // The old "in the tray" message is done; don't leave it lying around
     // in the status line for a screen reader to find later.
@@ -277,7 +332,9 @@ if (
     phase = "revealed";
     render();
     // The take button just disappeared; move focus to what replaced it.
-    coupon.querySelector<HTMLElement>(".snack-coupon__title")?.focus();
+    prize
+      .querySelector<HTMLElement>(".snack-coupon__title, .snack-rare__title")
+      ?.focus();
   };
 
   // Back to an empty, idle machine. `returnFocus` is for "Back to the
@@ -288,6 +345,8 @@ if (
     const picked = code;
     phase = "idle";
     code = "";
+    rare = "";
+    prize = null;
     render();
     if (returnFocus) {
       slotFor(picked)
@@ -340,7 +399,7 @@ if (
 
   prizes.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
-    if (target.closest(".snack-coupon__back")) reset(true);
+    if (target.closest(".snack-coupon__back, .snack-rare__back")) reset(true);
   });
 
   soundButton.addEventListener("click", () => {

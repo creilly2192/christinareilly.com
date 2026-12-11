@@ -8,13 +8,17 @@
 // One machine for every screen size: the compact (mobile) layout comes from
 // a container query on .snack-machine (step 7), not a separate component.
 import SnackPack from "../SnackPack/SnackPack.astro";
-import type { SnackCategory } from "../../../data/snacks";
+import { rareFinds } from "../../../data/snacks";
+import type { RareKind, SnackCategory } from "../../../data/snacks";
 
 type Props = {
   categories: SnackCategory[];
 };
 
 const { categories } = Astro.props;
+
+// Rare finds, in the order the script rolls them.
+const rareKinds: RareKind[] = ["coal", "fortune"];
 
 // Keypad, in the design's order (3 columns on desktop, one row of 6 compact).
 const keys = ["A", "B", "CLR", "1", "2", "3"];
@@ -34,7 +38,7 @@ const coilPath =
   /* `hidden` until the script runs: without JS the machine can't vend, so
     the page shows the plain coupon list (SnackPrizes) instead. */
 }
-<div class="snack-machine" data-phase="idle" data-code="" hidden>
+<div class="snack-machine" data-phase="idle" data-code="" data-rare="" hidden>
   <div class="snack-machine__cabinet">
     {/* ===== Lit sign ===== */}
     <div class="snack-machine__sign">
@@ -165,9 +169,11 @@ const coilPath =
         YOUR SNACK LANDS HERE
       </span>
       {
-        /* Shown in the "tray" phase. One pack per category sits inside; the
-          script un-hides the one that was vended and sets the button's
-          name ("Take your Warm Sips from the tray and unwrap it"). */
+        /* Shown in the "tray" phase. One pack per category sits inside, plus
+          one per rare find; the script un-hides the one that was vended and
+          sets the button's name ("Take your Warm Sips from the tray and
+          unwrap it"). The rare packs carry their odds and name for the
+          script's roll, so both live only in src/data/snacks.ts. */
       }
       <button type="button" class="snack-machine__take" hidden>
         {
@@ -181,7 +187,21 @@ const coilPath =
             </span>
           ))
         }
+        {
+          rareKinds.map((kind) => (
+            <span
+              class="snack-machine__tray-pack"
+              data-rare={kind}
+              data-odds={rareFinds[kind].odds}
+              data-name={rareFinds[kind].name}
+              hidden
+            >
+              <SnackPack kind={kind} />
+            </span>
+          ))
+        }
       </button>
+      {/* The script swaps this to "RARE FIND! TAP IT" for a rare drop. */}
       <span class="snack-machine__unwrap-hint" aria-hidden="true" hidden>
         TAP TO UNWRAP
       </span>

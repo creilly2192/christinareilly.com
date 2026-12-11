@@ -1,8 +1,18 @@
 ---
-// The unwrapped "prize" — one coupon per snack item, ported from the design
-// canvas's Coupon component. Every item in every pool is rendered as a
-// coupon in the page's HTML. With JS, step 6's script shows only the one
+// The unwrapped "prize": one card per snack item, ported from the design
+// canvas's Coupon component. Each shelf has its own card, picked by the
+// category's `kind`: a gift tag (Cookie Jar), café receipt (Warm Sips),
+// takeout ticket (Comfort Bites), menu card (Around the Table), party card
+// (Festive Fizz) and cookbook page (Kitchen Curiosities). Every item in every
+// pool is rendered in the page's HTML. With JS, the script shows only the one
 // just vended; without JS they all show as a plain list (see SnackPrizes).
+//
+// The script relies on .snack-coupon (the card), .snack-coupon__title (focus
+// lands there after unwrapping) and .snack-coupon__back, in every variant.
+//
+// Purely decorative flavor text ("No.47", "0.00", the barcode, "· 147 ·")
+// is aria-hidden; the title, by-line, description and links are real.
+import SnackCouponActions from "../SnackCouponActions/SnackCouponActions.astro";
 import type { SnackCategory, SnackItem } from "../../../data/snacks";
 
 type Props = {
@@ -12,87 +22,399 @@ type Props = {
 };
 
 const { category, item, index } = Astro.props;
+const { kind, code, shelf } = category;
 
 // Stable ids: the script finds coupons by these, and moves focus to the
 // title after unwrapping.
-const id = `snack-${category.code.toLowerCase()}-${index + 1}`;
+const id = `snack-${code.toLowerCase()}-${index + 1}`;
 const titleId = `${id}-title`;
-
-// The category's two colors, as custom properties for SnackCoupon.scss to
-// read (header, badge, CTA in --snack-coupon-color; art panel in -tint).
-const colorVars = `--snack-coupon-color: ${category.color}; --snack-coupon-tint: ${category.tint};`;
 ---
 
 <article
-  class="snack-coupon"
+  class:list={["snack-coupon", `snack-coupon--${kind}`]}
   id={id}
-  data-code={category.code}
+  data-code={code}
   aria-labelledby={titleId}
-  style={colorVars}
 >
-  {/* ===== Wavy header ===== */}
-  <div class="snack-coupon__header">
-    <p class="snack-coupon__prize">Prize inside!</p>
-    <p class="snack-coupon__number">NO. {category.code}</p>
-  </div>
-
-  {/* ===== Details ===== */}
-  <div class="snack-coupon__body">
-    <p class="snack-coupon__kicker">{`${category.shelf} · ${item.medium}`}</p>
-
-    <div class="snack-coupon__art">
-      <span class="snack-coupon__stripes" aria-hidden="true"></span>
-      <p class="snack-coupon__badge">
-        <span class="snack-coupon__badge-text">{item.badge}</span>
-        <span class="snack-coupon__badge-sub">{item.badgeSub}</span>
-      </p>
-    </div>
-
-    {
-      /* tabindex="-1" so the script can move focus here after unwrapping
-        (headings aren't focusable otherwise); it stays out of the Tab order. */
-    }
-    <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
-      {item.title}
-    </h3>
-    <p class="snack-coupon__by">{item.by}</p>
-    <p class="snack-coupon__description">{item.description}</p>
-  </div>
-
-  {/* ===== Perforation: dashed tear line ===== */}
-  <div class="snack-coupon__perforation" aria-hidden="true"></div>
-
-  {/* ===== Actions ===== */}
-  <div class="snack-coupon__footer">
-    <div class="snack-coupon__actions">
-      {
-        /* The hidden text gives each CTA a unique name ("Read it, A Christmas
-          Memory, opens in a new tab") instead of six bare "Read it"s; the
-          visible text still starts the name, so voice control matches it. */
-      }
-      <a
-        class="snack-coupon__cta"
-        href={item.href}
-        target="_blank"
-        rel="noopener"
-      >
-        {item.cta}
-        <span class="snack-coupon__hidden"
-          >{`, ${item.title}, opens in a new tab`}</span
+  {
+    /* ===== A1 · Cookie Jar — gift tag on a string ===== */
+    kind === "cookie" && (
+      <>
+        <svg
+          class="snack-coupon__string"
+          viewBox="0 0 140 50"
+          aria-hidden="true"
         >
-      </a>
-      {
-        /* Only useful with JS (it closes the coupon and returns to the
-          machine), so it starts hidden; the script un-hides it. */
-      }
-      <button type="button" class="snack-coupon__back" hidden>
-        Back to the machine
-      </button>
-    </div>
-    <p class="snack-coupon__fine-print">
-      Good through December · Redeemable anywhere with Wi-Fi
-    </p>
-  </div>
+          <path
+            d="M20 4C40 2 60 14 70 46M120 4C100 2 80 14 70 46"
+            fill="none"
+            stroke="#B07A3C"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div class="snack-coupon__card">
+          <p class="snack-coupon__kicker">{`Fresh from the jar · ${code}`}</p>
+          <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
+            {item.title}
+          </h3>
+          <p class="snack-coupon__by">{item.by}</p>
+          <svg
+            class="snack-coupon__wave"
+            viewBox="0 0 120 10"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 5Q7.5 0 15 5T30 5T45 5T60 5T75 5T90 5T105 5T120 5"
+              fill="none"
+              stroke="#7A1F2B"
+              stroke-width="1.6"
+            />
+          </svg>
+          <p class="snack-coupon__description">{item.description}</p>
+          <p class="snack-coupon__stamp">
+            <span class="snack-coupon__stamp-text">{item.badge}</span>
+            <span class="snack-coupon__stamp-sub">{item.badgeSub}</span>
+          </p>
+          <SnackCouponActions
+            title={item.title}
+            cta={item.cta}
+            href={item.href}
+          />
+        </div>
+      </>
+    )
+  }
+
+  {
+    /* ===== A2 · Warm Sips — café receipt with zigzag edges ===== */
+    kind === "sips" && (
+      <div class="snack-coupon__card">
+        <div class="snack-coupon__header" aria-hidden="true">
+          <svg class="snack-coupon__icon" viewBox="0 0 44 30">
+            <path
+              d="M6 6H32V20C32 25 28 28 23 28H15C10 28 6 25 6 20Z"
+              fill="#BFD9E2"
+              stroke="#1F5A73"
+              stroke-width="1.6"
+            />
+            <path
+              d="M32 10C40 10 40 20 32 20"
+              fill="none"
+              stroke="#1F5A73"
+              stroke-width="1.6"
+            />
+            <path
+              d="M14 3C12 0 16 -1 14 -3M22 3C20 0 24 -1 22 -3"
+              stroke="#1F5A73"
+              stroke-width="1.2"
+              fill="none"
+            />
+          </svg>
+          <p class="snack-coupon__name">{`${shelf} Café`}</p>
+          <p class="snack-coupon__meta">{`Table ${code} · Dec 2026 · 21:04`}</p>
+        </div>
+        <hr class="snack-coupon__rule" />
+        <div class="snack-coupon__line">
+          <span class="snack-coupon__qty" aria-hidden="true">
+            1 x
+          </span>
+          <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
+            {item.title}
+          </h3>
+          <span class="snack-coupon__price" aria-hidden="true">
+            0.00
+          </span>
+        </div>
+        <p class="snack-coupon__by">{item.by}</p>
+        <p class="snack-coupon__by">{`${item.medium} · ${item.badgeSub}`}</p>
+        <hr class="snack-coupon__rule" />
+        <p class="snack-coupon__description">{item.description}</p>
+        <hr class="snack-coupon__rule snack-coupon__rule--total" />
+        <p class="snack-coupon__total" aria-hidden="true">
+          <span>Total</span>
+          <span>On the house</span>
+        </p>
+        <span class="snack-coupon__barcode" aria-hidden="true" />
+        <p class="snack-coupon__thanks" aria-hidden="true">
+          Thank you · come again
+        </p>
+        <SnackCouponActions
+          title={item.title}
+          cta={item.cta}
+          href={item.href}
+        />
+      </div>
+    )
+  }
+
+  {
+    /* ===== A3 · Comfort Bites — takeout order ticket with a stub ===== */
+    kind === "comfort" && (
+      <>
+        <div class="snack-coupon__header" aria-hidden="true">
+          <p class="snack-coupon__order">
+            <span class="snack-coupon__order-label">Order up</span>
+            <span class="snack-coupon__order-number">No.47</span>
+          </p>
+          <svg class="snack-coupon__icon" viewBox="0 0 60 60">
+            <path d="M8 26H52L46 54H14Z" fill="#F4E8CF" />
+            <path d="M10 26C10 16 50 16 50 26" fill="#E5CC8E" />
+            <path
+              d="M38 4L30 30M46 6L34 30"
+              stroke="#C08A4C"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              d="M20 22C18 18 22 16 20 12M28 20C26 16 30 14 28 10"
+              stroke="#F4E8CF"
+              stroke-width="1.6"
+              fill="none"
+            />
+          </svg>
+        </div>
+        <div class="snack-coupon__panel">
+          <p class="snack-coupon__kicker">
+            {`${shelf} · ${item.medium} · ${item.badgeSub}`}
+          </p>
+          <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
+            {item.title}
+          </h3>
+          <p class="snack-coupon__by">{item.by}</p>
+          <p class="snack-coupon__description">{item.description}</p>
+        </div>
+        {/* The stub's tear line. (The design also punched two round
+            notches at its ends; left out, like the old coupon's.) */}
+        <hr class="snack-coupon__rule" />
+        <div class="snack-coupon__stub">
+          <p class="snack-coupon__stub-note" aria-hidden="true">
+            Hot · keep this stub
+          </p>
+          <SnackCouponActions
+            title={item.title}
+            cta={item.cta}
+            href={item.href}
+          />
+        </div>
+      </>
+    )
+  }
+
+  {
+    /* ===== B1 · Around the Table — gilt-bordered menu card ===== */
+    kind === "table" && (
+      <>
+        <svg
+          class="snack-coupon__ornament"
+          viewBox="0 0 160 14"
+          aria-hidden="true"
+        >
+          <path d="M0 7H62M98 7H160" stroke="#C9A55A" stroke-width="1.2" />
+          <path
+            d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+            transform="translate(73 0) scale(.58)"
+            fill="#C9A55A"
+          />
+        </svg>
+        <p class="snack-coupon__kicker">{`This evening · ${code}`}</p>
+        <p class="snack-coupon__shelf">{shelf}</p>
+        <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
+          {item.title}
+        </h3>
+        <p class="snack-coupon__by">{item.by}</p>
+        <svg
+          class="snack-coupon__plates"
+          viewBox="0 0 84 26"
+          aria-hidden="true"
+        >
+          <circle
+            cx="14"
+            cy="13"
+            r="11"
+            fill="#FBF5E8"
+            stroke="#C9A55A"
+            stroke-width="1.5"
+          />
+          <circle cx="14" cy="13" r="6" fill="#A8322C" />
+          <circle
+            cx="42"
+            cy="13"
+            r="11"
+            fill="#FBF5E8"
+            stroke="#C9A55A"
+            stroke-width="1.5"
+          />
+          <circle cx="42" cy="13" r="6" fill="#E5CC8E" />
+          <circle
+            cx="70"
+            cy="13"
+            r="11"
+            fill="#FBF5E8"
+            stroke="#C9A55A"
+            stroke-width="1.5"
+          />
+          <circle cx="70" cy="13" r="6" fill="#7AA7B8" />
+        </svg>
+        <p class="snack-coupon__description">{item.description}</p>
+        <SnackCouponActions
+          title={item.title}
+          cta={item.cta}
+          href={item.href}
+        />
+      </>
+    )
+  }
+
+  {
+    /* ===== B2 · Festive Fizz — cross-hatched party card ===== */
+    kind === "fizz" && (
+      <>
+        <span class="snack-coupon__ring" aria-hidden="true" />
+        <div class="snack-coupon__frame">
+          <svg
+            class="snack-coupon__icon"
+            viewBox="0 0 60 40"
+            aria-hidden="true"
+          >
+            <path
+              d="M20 4H40L36 22C35 26 32 28 30 28C28 28 25 26 24 22Z"
+              fill="#FBF5E8"
+              stroke="#7A1F2B"
+              stroke-width="1.6"
+            />
+            <path d="M30 28V37M23 37H37" stroke="#7A1F2B" stroke-width="1.6" />
+            <circle cx="28" cy="14" r="1.6" fill="#7A1F2B" />
+            <circle cx="33" cy="10" r="1.2" fill="#7A1F2B" />
+            <circle cx="31" cy="19" r="1.3" fill="#7A1F2B" />
+            <circle
+              cx="46"
+              cy="8"
+              r="2"
+              fill="none"
+              stroke="#7A1F2B"
+              stroke-width="1"
+            />
+            <circle
+              cx="50"
+              cy="16"
+              r="1.4"
+              fill="none"
+              stroke="#7A1F2B"
+              stroke-width="1"
+            />
+          </svg>
+          <p class="snack-coupon__kicker">{`Cheers · ${code}`}</p>
+          <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
+            {item.title}
+          </h3>
+          <p class="snack-coupon__by">{item.by}</p>
+          <p class="snack-coupon__description">{item.description}</p>
+          <p class="snack-coupon__script" aria-hidden="true">
+            with or without!
+          </p>
+          <SnackCouponActions
+            title={item.title}
+            cta={item.cta}
+            href={item.href}
+          />
+        </div>
+      </>
+    )
+  }
+
+  {
+    /* ===== B3 · Kitchen Curiosities — torn cookbook page ===== */
+    kind === "curio" && (
+      <div class="snack-coupon__card">
+        <p class="snack-coupon__header">
+          <span>{`Plate ${code}`}</span>
+          <span>{shelf}</span>
+        </p>
+        <figure class="snack-coupon__figure">
+          <div class="snack-coupon__plate" aria-hidden="true">
+            <svg viewBox="0 0 200 90">
+              <path
+                d="M30 70H170"
+                stroke="#3A2C26"
+                stroke-width="1"
+                stroke-dasharray="2 3"
+              />
+              <rect
+                x="40"
+                y="34"
+                width="120"
+                height="34"
+                rx="16"
+                fill="#7A4A2A"
+                stroke="#3A2C26"
+                stroke-width="1.2"
+              />
+              <path
+                d="M52 40C70 44 90 38 110 44S140 40 150 46M50 56C74 60 98 52 120 58S146 54 156 60"
+                stroke="#5A341C"
+                stroke-width="1.2"
+                fill="none"
+              />
+              <ellipse
+                cx="150"
+                cy="51"
+                rx="10"
+                ry="16"
+                fill="#9A6A42"
+                stroke="#3A2C26"
+                stroke-width="1.2"
+              />
+              <ellipse
+                cx="150"
+                cy="51"
+                rx="5"
+                ry="9"
+                fill="none"
+                stroke="#5A341C"
+              />
+              <path
+                d="M70 34V26M62 26C62 18 78 18 78 26Z"
+                fill="#F4E8CF"
+                stroke="#3A2C26"
+                stroke-width="1.2"
+              />
+              <path
+                d="M110 34V24M100 24C100 14 120 14 120 24Z"
+                fill="#F4E8CF"
+                stroke="#3A2C26"
+                stroke-width="1.2"
+              />
+              <circle cx="106" cy="20" r="1.2" fill="#A8322C" />
+              <circle cx="114" cy="21" r="1" fill="#A8322C" />
+            </svg>
+          </div>
+          {
+            /* Optional, per item: the engraving is the same on every page,
+              so a caption only shows when one has been written. */
+            item.figure && (
+              <figcaption class="snack-coupon__caption">
+                {`Fig. 1 · ${item.figure}`}
+              </figcaption>
+            )
+          }
+        </figure>
+        <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
+          {item.title}
+        </h3>
+        <p class="snack-coupon__by">{item.by}</p>
+        <p class="snack-coupon__description">{item.description}</p>
+        <SnackCouponActions
+          title={item.title}
+          cta={item.cta}
+          href={item.href}
+        />
+        <p class="snack-coupon__folio" aria-hidden="true">
+          · 147 ·
+        </p>
+      </div>
+    )
+  }
 </article>
 
 <style lang="scss">

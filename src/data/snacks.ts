@@ -18,22 +18,28 @@ export type SnackKind =
 
 // One prize: what the coupon shows once a pack is unwrapped.
 export type SnackItem = {
-  medium: string; // e.g. "Short story", "Album" — shown after the shelf name
-  badge: string; // big word in the coupon's round badge, e.g. "Read", "LP"
-  badgeSub: string; // small line under it, e.g. "20 MIN", "1965"
+  medium: string; // e.g. "Recipe", "Drink recipe" (shown on the Warm Sips and Comfort Bites cards)
+  badge: string; // big word in the Cookie Jar card's round stamp, e.g. "Bake"
+  badgeSub: string; // small line under it, e.g. "COOKIES" (also on the Sips/Comfort cards)
   title: string;
   by: string; // creator + year line, e.g. "Truman Capote · 1956"
   description: string;
   cta: string; // link text, e.g. "Read it" (the title is added to its accessible name)
   href: string;
+  // Kitchen Curiosities only: caption under the cookbook page's engraving,
+  // after "Fig. 1 · ". Optional; no caption shows without it.
+  figure?: string;
 };
 
 export type SnackCategory = {
   code: "A1" | "A2" | "A3" | "B1" | "B2" | "B3";
   kind: SnackKind;
   shelf: string; // category name, e.g. "Cookie Jar"
-  color: string; // coupon header, badge, CTA background
-  tint: string; // coupon art panel background
+  // The shelf's two colors. Not read by the prize cards since the 2026-12
+  // redesign (each card has its own palette, from the design); kept as the
+  // shelf's reference colors.
+  color: string;
+  tint: string;
   items: SnackItem[];
 };
 
@@ -426,3 +432,49 @@ export const snackCategories: SnackCategory[] = [
     ],
   },
 ];
+
+// ===== Rare finds =====
+// Every vend has a small chance of dropping one of these instead of the
+// slot's snack: the tray glows, the sign's bulbs chase, and the find's own
+// card shows in place of the coupon. `odds` is the "1 in N" chance per vend
+// (also printed on the card). Rolled in order, so with 25 and 30 about 7% of
+// vends are rare. Neither is shown without JS: they only exist as surprises.
+export type RareKind = "coal" | "fortune";
+
+export type CoalFind = {
+  name: string; // what the tray button calls it, e.g. "Take your Lump of Coal…"
+  odds: number;
+  // The consolation prize inside.
+  title: string;
+  by: string;
+  description: string;
+  cta: string;
+  href: string;
+};
+
+export type FortuneFind = {
+  name: string;
+  odds: number;
+  fortune: string;
+  luckyNumbers: string;
+  note: string; // small line under the slip
+};
+
+export const rareFinds: { coal: CoalFind; fortune: FortuneFind } = {
+  coal: {
+    name: "Lump of Coal",
+    odds: 25,
+    title: "How to Boil Water",
+    by: "wikiHow",
+    description: "A fully illustrated, multi-step guide. You will get there.",
+    cta: "Learn it",
+    href: "https://www.wikihow.com/Boil-Water",
+  },
+  fortune: {
+    name: "Fortune Cookie",
+    odds: 30,
+    fortune: "In 2027 your sourdough will finally rise.",
+    luckyNumbers: "4 · 12 · 19 · 23 · 31",
+    note: "No link inside, just a fortune. Screenshot it for luck.",
+  },
+};

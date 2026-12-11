@@ -100,7 +100,6 @@ $wallpaper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     gap: 22px;
     width: 260px;
     padding: 24px 22px;
-    margin-top: 36px;
     background: var(--snack-color-coupon);
     border: 1.5px solid rgb(42 26 23 / 15%);
     border-radius: 10px;
@@ -237,7 +236,6 @@ $wallpaper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
     &__how {
       width: min(100%, 350px);
-      margin-top: 0;
     }
 
     &__footer {
