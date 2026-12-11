@@ -15,6 +15,7 @@
     "check": "prettier . --check && eslint ."
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/gloock": "^5.3.1",
