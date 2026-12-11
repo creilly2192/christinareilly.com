@@ -1,0 +1,95 @@
+---
+// Layout for /internet-snacks/ only. A standalone page with its own branding:
+// none of christinareilly.com's header, footer, fonts or global CSS. Astro
+// bundles CSS per page, so the fonts and styles imported here ship only on
+// pages that use this layout (and BaseLayout's never reach this one).
+
+// Snack fonts, self-hosted like the main site's. Weights match the design:
+// display/serif faces come in one weight; DM Mono 400/500, DM Sans 400/500/700.
+import "@fontsource/ultra/400.css";
+import "@fontsource/gloock/400.css";
+import "@fontsource/shrikhand/400.css";
+import "@fontsource/silkscreen/400.css";
+import "@fontsource/dm-mono/400.css";
+import "@fontsource/dm-mono/500.css";
+import "@fontsource/dm-sans/400.css";
+import "@fontsource/dm-sans/500.css";
+import "@fontsource/dm-sans/700.css";
+
+import { SEO } from "astro-seo";
+
+import "../styles/internet-snacks/snacks.scss";
+
+import Analytics from "../components/Analytics/Analytics.astro";
+
+type Props = {
+  title?: string;
+  description?: string;
+};
+
+const {
+  title = "Internet Snacks — Holiday Edition",
+  description = "A vending machine of little treats from the internet: a story, an album, a film and more, just in time for the holidays.",
+} = Astro.props as Props;
+
+// Link previews: absolute URLs built from `site` in astro.config.mjs, like
+// BaseLayout. The snack share image is public/internet-snacks/og.png
+// (1200×630): a headless-Chrome screenshot of the page's own header, six
+// packs and string of lights. If any of those change, re-shoot it.
+const ogImage = new URL("/internet-snacks/og.png", Astro.site).href;
+const ogImageAlt =
+  "Internet Snacks: little treats from the internet, just in time for the holidays — six illustrated snack packages, from Brain Candy to Mystery Mix.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEO
+      title={title}
+      description={description}
+      openGraph={{
+        basic: {
+          title,
+          type: "website",
+          image: ogImage,
+          url: Astro.url,
+        },
+        optional: {
+          description,
+          siteName: "Internet Snacks",
+          locale: "en_US",
+        },
+        image: {
+          alt: ogImageAlt,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+        },
+      }}
+      twitter={{
+        card: "summary_large_image",
+        image: ogImage,
+        imageAlt: ogImageAlt,
+      }}
+    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    {
+      /* Favicon: the page's gold star on a Lodge-green tile. SVG for modern
+        browsers, a 32px PNG fallback, and a PNG for iOS home screens. Its
+        own icon, so a shared snack link doesn't show the "cr" mark. */
+    }
+    <link rel="icon" href="/internet-snacks/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="icon"
+      href="/internet-snacks/favicon-32.png"
+      sizes="32x32"
+      type="image/png"
+    />
+    <link rel="apple-touch-icon" href="/internet-snacks/apple-touch-icon.png" />
+    <Analytics />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -9,7 +9,7 @@ This is Christina's personal website, built with [Astro](https://astro.build) an
 - **Language:** TypeScript (strict mode via `astro/tsconfigs/strict`)
 - **Linting:** ESLint with `eslint-plugin-astro` and `typescript-eslint`
 - **Formatting:** Prettier with `prettier-plugin-astro`
-- **Fonts:** Jost, Instrument Sans, VT323 (via `@fontsource`; VT323 only for the hero's retro address bar — see Decisions)
+- **Fonts:** Jost, Instrument Sans, VT323 (via `@fontsource`; VT323 only for the hero's retro address bar — see Decisions). `/internet-snacks/` has its own separate set — see Internet Snacks below
 
 ## Core Priorities
 
@@ -90,12 +90,13 @@ When writing or modifying any HTML or Astro template, verify:
 ```
 src/
   components/   # Astro UI components, one folder each: ComponentName/ComponentName.astro + ComponentName.scss
-  data/         # Typed data files (now.ts, now/*, projects.ts)
-  layouts/      # Page layout wrappers
+  data/         # Typed data files (now.ts, now/*, projects.ts, snacks.ts)
+  layouts/      # Page layout wrappers: BaseLayout (the CR site), SnacksLayout (/internet-snacks/ only)
   lib/          # Build-time helpers (albumlog.ts — AlbumLog "now playing" fetch)
-  pages/        # Astro file-based routes: index, reading-log, projects
+  pages/        # Astro file-based routes: index, reading-log, projects, internet-snacks/
   styles/       # Global SCSS: _tokens.scss, _reset.scss, _base.scss, global.scss (manifest),
                 # plus @use-only partials: _breakpoints.scss, _functions.scss, _motion.scss
+                # internet-snacks/ — the snack page's own globals (see Internet Snacks)
 ```
 
 **Favicon** (2026-11-16): `public/favicon.svg` (primary), `favicon.ico` (16/32/48 fallback), `apple-touch-icon.png` (180, iOS), linked from `BaseLayout.astro`'s `<head>`. It's the header mark: "cr" in Jost 600 converted to SVG paths (favicons can't load web fonts) + the blush ✦ star, on a white rounded tile so it reads on light and dark tabs. If the header mark changes, regenerate all three from a new SVG — the .ico and .png are renders of it (made with `sharp`, already installed via Astro).
@@ -103,6 +104,26 @@ src/
 **Link previews / SEO** (2026-11-16): `BaseLayout.astro` passes Open Graph + Twitter card props to `astro-seo` on every page — per-page `title`/`description` (from each page's `BaseLayout` props), absolute URLs built from `site` in `astro.config.mjs`, and one shared share image `public/og.png` (1200×630, a render of the hero window with outlined Jost/Instrument Sans text, made with `sharp`). Canonical URLs were already emitted by `astro-seo`. If the hero copy or colors change, regenerate `og.png` to match.
 
 Data for the "Now" section lives in `src/data/now/` as individual TypeScript files, typed via `src/data/now/now.types.ts`. Projects-page data lives in `src/data/projects.ts` with its own `ProjectItem` type. Data and types are in sync as of 2026-10-24 (`npx astro check`: 0 errors) — `npm run build`/`npm run check` do **not** type-check data files, so run `npx astro check` after changing any data shape.
+
+## Internet Snacks (`/internet-snacks/`)
+
+A holiday vending machine (built December 2026, branch `internet-snack`): pick a snack (tap a pack, or key A/B + 1–3), the coil turns, the pack drops into the tray, and taking it unwraps a "coupon" that links to one piece of winter culture. It's a standalone page with its own branding, built from the canvas design "Internet Snacks — Holiday Edition" (claude.ai artifact `aca6a75e-b19e-4d33-8838-9b2e48881537`: `Main`, `Mobile`, `MobileReveal`, `Machine`, `Pack`, `Coupon`). Only the green **Lodge** theme ships (Cherry/Frost were canvas tweaks).
+
+**Isolation — it shares nothing visual with the CR site.** It uses `src/layouts/SnacksLayout.astro`, never `BaseLayout`, so none of CR's header/footer/fonts/`global.scss` load (Astro bundles CSS per page). Its own fonts (`@fontsource/ultra`, `gloock`, `shrikhand`, `silkscreen`, `dm-mono` 400/500, `dm-sans` 400/500/700) are imported only in `SnacksLayout`; its globals are `src/styles/internet-snacks/` (`_tokens.scss` with `--snack-*` names, `_reset.scss`, `snacks.scss` manifest, and a `@use`-only `_visually-hidden.scss` mixin). Its own SEO/OG (`astro-seo`), favicon set and share image live in `public/internet-snacks/`. The only shared piece is `src/components/Analytics/Analytics.astro` (the Cloudflare beacon, moved out of `BaseLayout` so both layouts use one token — CR pages' HTML was verified byte-identical after the move). When changing it, verify isolation: CR pages' built HTML should be unchanged, and the snack page's CSS should contain no `--color-paper`/Jost/Instrument Sans (and CR pages none of the snack fonts/`--snack-*`).
+
+**Files.** Route `src/pages/internet-snacks/index.astro` (thin). Components in `src/components/InternetSnacks/`: `InternetSnacks.astro` (page shell: header, "How to snack" + sound toggle, footer with the link back to `/` and the Trio/Album Log sister-shop links), `SnackMachine/`, `SnackPack/` (six wrappers by `kind`, sized in `em` — set font-size on the container to scale), `SnackCoupon/`, `SnackPrizes/` (the coupon area), `SnackLights/` (the decorative string of lights: the design's `swag()` garland, computed in the frontmatter — a 1440px/16-bulb version and a 390px/9-bulb one, switched at 40rem), and `machine.ts` (the page's one script).
+
+**Stock: `src/data/snacks.ts`.** Six `SnackCategory`s, one per slot (code, wrapper `kind`, shelf name, coupon colors), each with a **pool** of `SnackItem`s (medium, badge, title, by-line, description, CTA, `href`). Every item renders as a coupon in the HTML; each vend shows the next unseen item from that slot's pool (no repeats until it runs out, then reshuffled, never the same one twice in a row). Restocking = adding items to the arrays. **Open:** each pool holds only the design's sample item, with `href: "#"` — Christina is supplying the real items/URLs. Run `npx astro check` after changing it.
+
+**Without JS** the machine, "How to snack", placeholder, keepsakes and "Back" buttons stay `hidden` and the page is a plain coupon list grouped under category `h2`s (coupon titles are `h3`s). The script reveals the JS-only parts. `_reset.scss` makes `[hidden] { display: none !important; }`, so a component's own `display` can never un-hide something.
+
+**Script (`machine.ts`).** Phases `idle → entering → selected (700ms) → dropping (650ms) → tray → revealed`, written to `data-phase`/`data-code` on `.snack-machine` (and `data-phase` mirrored on `.internet-snacks`, so on narrow screens the coupon replaces the machine). Reduced motion → both timers 0 (timers, not `animationend`, since the animations don't run then). CSS hooks it sets: `.snack-machine__slot--active` (the slot being vended — nudge/fall animations), `.snack-machine__key--lit`, `.snack-prizes--js`. One visually hidden `role="status"` line does all announcements (the LED is `aria-hidden`). Focus: → take button when the snack lands → coupon title (`tabindex="-1"`) on take → the picked slot on "Back to the machine". Sound (WebAudio blips) is off by default; the toggle's name stays "Sound" and `aria-pressed` carries the state. It has `export {}` so its top-level names don't clash with browser globals (`status` did).
+
+**CSS — written by Claude, at Christina's request (2026-12-10).** A one-off exception to the skeleton-only rule (like the window frame): all five snack stylesheets are a port of the canvas design, as a starting point for Christina to tweak. Deliberate deviations from the design: blinks run 3–5 times then stay lit (never infinite); all motion is in `motion-safe`; "How to snack" step numbers darkened `#8a6a2a` → `#826427` (4.13 → 4.54:1); the tray's "YOUR SNACK LANDS HERE" raised from 18% to 60% white (~1.6 → 7.2:1); the empty placeholder box is hidden on phones; **accessibility pass (2026-12-10):** "How to snack" sits on a coupon-paper panel and the placeholder box got the same paper background (over the wallpaper's stars, the muted note was 3.93:1 and the step numbers 3.34:1; on paper every line is ≥5:1 — text left on the wallpaper is ≥5.88:1 even at its darkest point), and shelf packs scale with the machine (`min(6.4px, calc((100cqi - 78px) / 36))`) so they don't crowd at 320px; the wallpaper's paper-grain noise is not built. The compact machine is an `@container snack-machine (width < 35rem)` query; the page's one-column layout is `@media (width < 40rem)`. **Button hovers (Christina, 2026-12-10): every button only changes its background color, with the shared `--snack-hover-transition` (0.15s)** — outlined buttons (Sound, Back) take `--snack-color-hover-tint`, keypad keys `--snack-color-cream-hover`, the coupon link its category color darkened (`color-mix(… 82%, #000)`), the pressed Sound button and lit keys their own darker/kept color. No underlines, lifts or other effects on hover; give any new button the same treatment. The keypad keys' sink on click (`:active`, inside `motion-safe`) is a press, not a hover, and stays on purpose — Christina: "part of the charm". Focus rings: Lodge green page-wide (global, in `_reset.scss` — a component-scoped `:focus-visible` only reaches that component's own elements), LED amber inside the machine. Same Astro scoping rule as the rest of the site: a parent styling a child component's element needs `:global()` (e.g. hiding `.snack-machine` from `InternetSnacks.scss`).
+
+**Share image** `public/internet-snacks/og.png` (1200×630) is a headless-Chrome screenshot of a frame built from the built page's own header, six packs and desktop string of lights (scratch script, not in the repo), compressed with `sharp`. If the header or packs change, re-shoot it the same way: build, assemble the frame from `dist/internet-snacks/index.html` + its CSS, serve it locally so the `/_astro/` fonts resolve, screenshot at `--window-size=1200,630`. **Favicon:** `favicon.svg` (gold star on a Lodge-green tile), `favicon-32.png` and `apple-touch-icon.png` rendered from it with `sharp`.
+
+**Dev server gotchas.** Christina's Trio.Reads dev server usually holds port 4321, and this site has `strictPort`, so run this one with `npx astro dev --port 4322`. If the page ever looks half-styled in dev while `npm run build` is fine, the dev server cached a failed load (it happened when an `import` was added a moment before its file existed) — restart it (`npx astro dev stop`, then start again).
 
 ## Redesign In Progress
 

@@ -1,0 +1,730 @@
+// Vending machine — ported from the design canvas's Machine component,
+// Lodge theme (Claude wrote these at Christina's request; a starting point
+// to tweak). Desktop is the design's 600px machine; the compact (358px)
+// version is the container query at the bottom.
+//
+// State hooks set by the script (machine.ts): [data-phase] and [data-code]
+// on .snack-machine, .snack-machine__slot--active on the slot being vended,
+// .snack-machine__key--lit on the keys spelling the code.
+//
+// Motion: every animation is inside `motion-safe`, so reduced-motion users
+// get the end states only (the script also skips its timers for them).
+// Blinks run a few times and then stay lit, never forever.
+@use "../../../styles/motion" as *;
+@use "../../../styles/internet-snacks/visually-hidden" as *;
+
+// Machine-only colors from the design's Lodge theme.
+$body: var(--snack-color-accent); // #2f4a3a
+$cream: var(--snack-color-cream); // #f4e8cf — sign, keys, tags
+$trim: var(--snack-color-gold); // #c9a55a
+$glass: #14211b;
+$led: #f7c873;
+$led-ink: #1a1411;
+$plate: #24392d;
+$well: #0f1512; // LED window, coin slot
+$tray: #0e1411;
+
+.snack-machine {
+  // An inline-size container so the compact layout follows the machine's
+  // own width, wherever it sits (see the @container block at the bottom).
+  container: snack-machine / inline-size;
+  position: relative;
+  width: min(100%, 600px);
+  font-family: var(--snack-font-body);
+
+  // Focus ring for the machine's controls: LED amber reads on the dark glass,
+  // the green body and the dark tray (well over 3:1 on all three).
+  :focus-visible {
+    outline: 3px solid $led;
+    outline-offset: 3px;
+  }
+
+  // ===== Cabinet + sign =====
+  &__cabinet {
+    position: relative;
+    padding: 24px;
+    background: $body;
+    border-radius: 28px;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 22%),
+      inset 0 -6px 0 rgb(0 0 0 / 20%),
+      inset 8px 0 0 rgb(255 255 255 / 5%),
+      0 30px 50px -20px rgb(30 20 15 / 55%),
+      0 8px 14px -6px rgb(30 20 15 / 35%);
+  }
+
+  &__sign {
+    position: relative;
+    padding: 14px 18px 16px;
+    text-align: center;
+    background: $cream;
+    border-radius: 14px;
+    box-shadow:
+      inset 0 0 0 3px $trim,
+      inset 0 0 0 6px $cream,
+      inset 0 0 0 7px $trim,
+      0 0 26px rgb(255 214 140 / 35%);
+  }
+
+  &__bulbs {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+    margin-bottom: 6px;
+  }
+
+  &__bulb {
+    width: 7px;
+    height: 7px;
+    background: #ffe7a8;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 1px rgb(255 200 90 / 80%);
+  }
+
+  &__wordmark {
+    margin: 0;
+    font-family: var(--snack-font-display);
+    font-size: 38px;
+    line-height: 1.05;
+    color: $body;
+    text-shadow: 2px 2px 0 $trim;
+  }
+
+  &__tagline {
+    margin: 6px 0 0;
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: $body;
+    text-transform: uppercase;
+  }
+
+  &__star {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin: 0 0.6em;
+    fill: currentcolor;
+  }
+
+  &__body {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  // ===== Glass + shelf =====
+  &__glass {
+    position: relative;
+    flex: 0 0 384px;
+    padding: 16px;
+    overflow: hidden;
+    background: $glass;
+    border: 6px solid $trim;
+    border-radius: 10px;
+    box-shadow: inset 0 10px 24px rgb(0 0 0 / 60%);
+  }
+
+  &__slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__slot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+  }
+
+  // Each price tag sits a little crooked, as in the design.
+  &__slot--a1 {
+    --tag-tilt: -2deg;
+  }
+
+  &__slot--a2 {
+    --tag-tilt: 1.5deg;
+  }
+
+  &__slot--a3 {
+    --tag-tilt: -1deg;
+  }
+
+  &__slot--b1 {
+    --tag-tilt: 2deg;
+  }
+
+  &__slot--b2 {
+    --tag-tilt: -1.5deg;
+  }
+
+  &__slot--b3 {
+    --tag-tilt: 1deg;
+  }
+
+  &__pick {
+    position: relative;
+    z-index: 2;
+    display: block;
+    padding: 0;
+    font-size: 7.5px; // pack size on the shelf
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  &__coil {
+    position: relative;
+    z-index: 3;
+    display: block;
+    width: 100%;
+    height: 18px;
+    margin-top: -12px;
+  }
+
+  &__coil-back,
+  &__coil-front {
+    fill: none;
+    // The SVG stretches to the cell, so keep stroke widths from stretching.
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__coil-back {
+    stroke: #5e6a64;
+    stroke-width: 2.6;
+  }
+
+  &__coil-front {
+    stroke: #d9e2dd;
+    stroke-dasharray: 7 5;
+    stroke-width: 1.5;
+  }
+
+  &__rail {
+    display: block;
+    align-self: stretch;
+    height: 5px;
+    background: #3a4540;
+    border-top: 1px solid #7d8a84;
+    border-radius: 2px;
+  }
+
+  &__tag {
+    padding: 2px 6px;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--snack-color-ink);
+    background: $cream;
+    border-radius: 3px;
+    rotate: var(--tag-tilt, 0deg);
+  }
+
+  // The vended slot's tag lights up in LED amber.
+  &__slot--active &__tag {
+    color: $led-ink;
+    background: $led;
+    box-shadow: 0 0 10px $led;
+  }
+
+  &__glare {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0%) 28%,
+      rgb(255 255 255 / 11%) 29%,
+      rgb(255 255 255 / 4%) 40%,
+      rgb(255 255 255 / 0%) 41%,
+      rgb(255 255 255 / 0%) 62%,
+      rgb(255 255 255 / 7%) 63%,
+      rgb(255 255 255 / 0%) 68%
+    );
+  }
+
+  // ===== Controls =====
+  &__controls {
+    display: flex;
+    flex: 0 0 152px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__display {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  &__led {
+    flex: 1;
+    padding: 12px 8px;
+    margin: 0;
+    font-family: var(--snack-font-pixel);
+    font-size: 15px;
+    line-height: 1;
+    color: $led;
+    text-align: center;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 8px $led;
+    background: $well;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 2px 6px rgb(0 0 0 / 80%),
+      0 1px 0 rgb(255 255 255 / 15%);
+  }
+
+  // COLLECT light: off by default, lit while a snack waits in the tray.
+  &__light {
+    display: block;
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    background: #3a2f2a;
+    border-radius: 50%;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%);
+  }
+
+  &[data-phase="tray"] &__light {
+    background: $led;
+    box-shadow: 0 0 10px 2px $led;
+  }
+
+  // Compact layout only: the light moves up beside the LED.
+  &__light--compact {
+    display: none;
+  }
+
+  &__keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  &__key {
+    height: 44px;
+    font-family: var(--snack-font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: $body;
+    cursor: pointer;
+    background: $cream;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 4px 0 rgb(0 0 0 / 35%);
+    // Motion-free version; the motion-safe block below adds the press.
+    transition: var(--snack-hover-transition);
+
+    &:hover {
+      background: var(--snack-color-cream-hover);
+    }
+
+    &:active {
+      box-shadow: 0 1px 0 rgb(0 0 0 / 35%);
+    }
+  }
+
+  // Keys spelling the current code: lit amber, pressed in. They stay amber
+  // on hover, so the lit state is never hidden under the pointer.
+  &__key--lit,
+  &__key--lit:hover {
+    color: $led-ink;
+    background: $led;
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 35%),
+      0 0 12px $led;
+    translate: 0 3px;
+  }
+
+  &__plate {
+    padding: 12px 10px;
+    text-align: center;
+    background: $plate;
+    border-radius: 8px;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 25%),
+      0 1px 0 rgb(255 255 255 / 20%);
+  }
+
+  &__coin-slot {
+    display: block;
+    width: 12px;
+    height: 38px;
+    margin: 0 auto 8px;
+    background: $well;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 3px #000;
+  }
+
+  &__plate-text {
+    max-width: 7.5em; // wraps to "NO COINS / NEEDED", as in the design
+    margin: 0 auto;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+    color: $cream;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  &__sticker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    margin: 0;
+    font-family: var(--snack-font-script);
+    font-size: 15px;
+    line-height: 1.05;
+    color: #7a1f2b;
+    text-align: center;
+    background: var(--snack-color-blush);
+    border-radius: 50%;
+    box-shadow: 0 2px 0 rgb(0 0 0 / 25%);
+    rotate: -9deg;
+  }
+
+  &__sticker-text {
+    max-width: 4.6em; // "Season's / Eatings!"
+  }
+
+  &__sticker-sub {
+    margin-top: 4px;
+    font-family: var(--snack-font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+  }
+
+  &__collect {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    color: $cream;
+    letter-spacing: 0.14em;
+  }
+
+  // ===== Tray + feet =====
+  &__tray {
+    position: relative;
+    height: 124px;
+    margin-top: 16px;
+    overflow: hidden;
+    background: $tray;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 14px 20px rgb(0 0 0 / 70%),
+      0 1px 0 rgb(255 255 255 / 18%);
+  }
+
+  &__flap {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    color: var(--snack-color-ink);
+    letter-spacing: 0.3em;
+    background: $trim;
+    box-shadow: 0 4px 8px rgb(0 0 0 / 50%);
+  }
+
+  // Deviation from the design: its 18% white was ~1.6:1 on the tray; 60%
+  // brings this real (if decorative) text to a readable contrast.
+  &__tray-empty {
+    position: absolute;
+    inset: 26px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    color: rgb(255 255 255 / 60%);
+    letter-spacing: 0.3em;
+  }
+
+  // The pack in the tray, lying on its side: a button to take it.
+  &__take {
+    position: absolute;
+    top: 26px;
+    bottom: 0;
+    left: 50%;
+    width: 108px; // 16em of the 6px tray pack + 12px
+    padding: 0;
+    margin-left: -54px;
+    font-size: 6px; // pack size in the tray
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    // The tray clips overflow, so draw the ring inside the button.
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  &__tray-pack {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 12em;
+    height: 16em;
+    margin: -8em 0 0 -6em;
+    rotate: -80deg;
+  }
+
+  &__unwrap-hint {
+    position: absolute;
+    bottom: 9px;
+    left: 12px;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    color: $led;
+    letter-spacing: 0.12em;
+  }
+
+  &__feet {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 56px;
+  }
+
+  &__foot {
+    display: block;
+    width: 70px;
+    height: 14px;
+    background: #1e1a17;
+    border-radius: 0 0 6px 6px;
+  }
+
+  // ===== Phase states =====
+  // While it sits in the tray, the vended pack is gone from its shelf.
+  &[data-phase="tray"] &__slot--active &__pick {
+    visibility: hidden;
+  }
+
+  // Screen-reader-only announcer: read but never shown.
+  &__status {
+    @include visually-hidden;
+  }
+
+  // ===== Motion (only when the visitor hasn't asked to reduce it) =====
+  @include motion-safe {
+    &__key {
+      // Full list, so the press doesn't drop the hover fade.
+      transition:
+        var(--snack-hover-transition),
+        translate 0.08s ease-out;
+
+      &:active {
+        translate: 0 3px;
+      }
+    }
+
+    // Idle: SELECT blinks a few times, then stays lit.
+    &[data-phase="idle"] &__led {
+      animation: snack-blink 1.4s steps(2) 3;
+    }
+
+    // Selected: the pack wiggles on its coil, which starts turning.
+    &[data-phase="selected"] &__slot--active &__pick {
+      animation: snack-nudge 0.35s ease-in-out 2;
+    }
+
+    &[data-phase="selected"] &__slot--active &__coil-front,
+    &[data-phase="dropping"] &__slot--active &__coil-front {
+      animation: snack-coil 0.4s linear infinite;
+    }
+
+    // Dropping: the pack falls off the shelf, out of the glass.
+    &[data-phase="dropping"] &__slot--active &__pick {
+      z-index: 4;
+      animation: snack-fall 0.65s cubic-bezier(0.55, 0, 0.9, 0.55) forwards;
+    }
+
+    // Tray: it lands with a bounce; the light and hint blink a few times.
+    &[data-phase="tray"] &__tray-pack {
+      animation: snack-land 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+    }
+
+    &[data-phase="tray"] &__light,
+    &[data-phase="tray"] &__unwrap-hint {
+      animation: snack-blink 0.8s steps(2) 5;
+    }
+  }
+
+  // ===== Compact layout (the design's 358px mobile machine) =====
+  // Follows the machine's own width; 35rem (560px) is just under the
+  // 600px desktop machine.
+  @container snack-machine (width < 35rem) {
+    &__cabinet {
+      padding: 16px;
+      border-radius: 22px;
+    }
+
+    &__sign {
+      padding: 10px 12px 12px;
+    }
+
+    // 7 bulbs instead of 9.
+    &__bulb:nth-child(n + 8) {
+      display: none;
+    }
+
+    &__wordmark {
+      font-size: 24px;
+    }
+
+    &__tagline {
+      font-size: 9px;
+    }
+
+    &__body {
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    &__glass {
+      flex-basis: auto;
+      padding: 10px;
+      border-width: 5px;
+    }
+
+    &__slots {
+      gap: 10px 8px;
+    }
+
+    // 6.4px as in the design, but never wider than its shelf column: a pack
+    // is 12em wide and a column is (machine width − 78px of padding, borders
+    // and gaps) ÷ 3, so packs shrink instead of crowding on very narrow
+    // screens (320px).
+    &__pick {
+      font-size: min(6.4px, calc((100cqi - 78px) / 36));
+    }
+
+    &__tag {
+      font-size: 9px;
+    }
+
+    &__controls {
+      flex-basis: auto;
+    }
+
+    &__led {
+      font-size: 14px;
+    }
+
+    &__light--compact {
+      display: block;
+      width: 14px;
+      height: 14px;
+    }
+
+    &__keypad {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    &__plate,
+    &__sticker,
+    &__collect {
+      display: none;
+    }
+
+    &__tray {
+      height: 104px;
+      margin-top: 12px;
+    }
+
+    &__take {
+      width: 95px;
+      margin-left: -47.5px;
+      font-size: 5.2px;
+    }
+
+    &__feet {
+      padding: 0 30px;
+    }
+  }
+}
+
+@keyframes snack-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes snack-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+
+  65% {
+    transform: translateX(3px) rotate(2deg);
+  }
+}
+
+@keyframes snack-coil {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes snack-fall {
+  0% {
+    transform: none;
+  }
+
+  18% {
+    transform: translate(4px, -4px) rotate(-4deg);
+  }
+
+  100% {
+    transform: translate(10px, 560px) rotate(18deg);
+  }
+}
+
+// The tray pack's resting tilt (-80deg) is its `rotate`, so these
+// transforms only add the drop and bounce on top of it.
+@keyframes snack-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-80px) rotate(20deg);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(4px) rotate(-4deg);
+  }
+
+  78% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}

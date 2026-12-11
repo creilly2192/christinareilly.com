@@ -1,0 +1,33 @@
+/* ===== INTERNET SNACKS TOKENS =====
+   The "Lodge" palette and fonts, copied verbatim from the design canvas.
+   Only /internet-snacks/ loads this file (via SnacksLayout), so these
+   names never reach christinareilly.com's pages, and CR's tokens
+   (--color-paper etc.) never reach this one. Per-category colors live in
+   src/data/snacks.ts, not here. */
+:root {
+  --snack-color-wallpaper: #f3e8d0; // page background
+  --snack-color-coupon: #fbf5e8; // coupon card paper
+  --snack-color-cream: #f4e8cf; // text on colored coupon headers/badges
+  --snack-color-ink: #2a1a17;
+  --snack-color-ink-soft: #4a3a33;
+  --snack-color-ink-mute: #6b5b50;
+  --snack-color-accent: #2f4a3a; // Lodge green: title, pill, machine body
+  --snack-color-accent-hover: #1e3226;
+  --snack-color-gold: #c9a55a;
+  --snack-color-gold-deep: #826427; // "How to snack" step numbers (design: #8a6a2a, darkened to pass 4.5:1 — 4.54)
+  --snack-color-blush: #e9b9be;
+
+  // Button hovers: every button only changes its background, with the same
+  // transition (a color fade, not motion, so it isn't behind motion-safe).
+  --snack-hover-transition: background-color 0.15s ease;
+  // Outlined buttons (Sound, Back).
+  --snack-color-hover-tint: rgb(42 26 23 / 8%);
+  --snack-color-cream-hover: #e8d8b4; // cream keypad keys (green text: 6.9:1)
+
+  --snack-font-display: "Ultra", serif;
+  --snack-font-serif: "Gloock", serif;
+  --snack-font-script: "Shrikhand", serif;
+  --snack-font-pixel: "Silkscreen", monospace;
+  --snack-font-mono: "DM Mono", monospace;
+  --snack-font-body: "DM Sans", sans-serif;
+}

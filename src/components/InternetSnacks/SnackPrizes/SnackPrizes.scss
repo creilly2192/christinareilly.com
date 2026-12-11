@@ -1,0 +1,139 @@
+// Coupon area — ported from the right-hand column of the design canvas's
+// Main, plus the keepsake from MobileReveal (Claude wrote these at
+// Christina's request; a starting point to tweak).
+// With JS, the script adds .snack-prizes--js and shows only the vended
+// coupon (via the `hidden` attribute). Without JS, this is the whole page:
+// every coupon, listed under its category heading.
+@use "../../../styles/internet-snacks/visually-hidden" as *;
+
+// Below this the page is one column and the keepsake shows (same value as
+// InternetSnacks.scss's narrow layout).
+$narrow: 40rem;
+
+.snack-prizes {
+  width: min(100%, 380px);
+
+  &--js {
+    min-height: 600px;
+    padding-top: 8px;
+  }
+
+  // ===== Placeholder (JS only) =====
+  &__placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    height: 560px;
+    padding: 32px;
+    text-align: center;
+    // Paper behind the text so it isn't read over the wallpaper; the dashed
+    // border still says "empty slot".
+    background: var(--snack-color-coupon);
+    border: 1.5px dashed rgb(42 26 23 / 35%);
+    border-radius: 10px;
+  }
+
+  &__star {
+    width: 22px;
+    fill: var(--snack-color-gold);
+  }
+
+  &__placeholder-title {
+    margin: 0;
+    font-family: var(--snack-font-serif);
+    font-size: 22px;
+    color: var(--snack-color-ink-soft);
+  }
+
+  &__placeholder-text {
+    max-width: 240px;
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--snack-color-ink-mute);
+  }
+
+  // ===== No-JS list, grouped by category =====
+  &__category + &__category {
+    margin-top: 40px;
+  }
+
+  &__heading {
+    margin: 0 0 14px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--snack-color-accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  // ===== Keepsake: the wrapper above the coupon (JS only, narrow only) =====
+  &__keepsake {
+    display: none;
+  }
+
+  &__keepsake-pack {
+    display: block;
+    grid-row: span 2;
+    width: 58px;
+    height: 78px;
+    font-size: 4.8px; // pack size
+    rotate: -8deg;
+  }
+
+  &__keepsake-label {
+    align-self: end;
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    color: var(--snack-color-accent);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  &__keepsake-shelf {
+    align-self: start;
+    margin: 4px 0 0;
+    font-family: var(--snack-font-serif);
+    font-size: 22px;
+    line-height: 1.15;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  // With JS: category headings stay in the outline (h1 → h2 → h3) for screen
+  // readers but aren't shown, since the coupon says its shelf already.
+  &--js &__heading {
+    @include visually-hidden;
+  }
+
+  @media (width < $narrow) {
+    &--js {
+      min-height: 0;
+    }
+
+    &__keepsake {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      column-gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    // Before the first snack the machine is right there, so the big empty
+    // placeholder box only pushes the page down on a phone.
+    &__placeholder {
+      display: none;
+    }
+  }
+}

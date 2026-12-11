@@ -1,0 +1,81 @@
+---
+// The coupon area beside the machine. Holds every coupon in the stock,
+// grouped by category:
+// - Without JS, this IS the experience: a plain list of every snack, under
+//   its category heading, so all the content is reachable.
+// - With JS, the script (InternetSnacks/machine.ts) hides the groups and shows one coupon at a
+//   time, plus the "Your snack unwraps here" placeholder before the first.
+//
+// Headings: category names are h2s and coupon titles h3s, so the outline is
+// h1 → h2 → h3 in both modes (with JS the h2s are visually hidden but stay
+// in the document).
+//
+// Keepsake (mobile design): above the coupon, the unwrapped wrapper stays
+// with "You unwrapped A2 / Jingle Jams", so the reveal reads as opening a
+// snack. JS only (the script un-hides it); decorative, since the h2 says the
+// same thing. The design shows it on narrow screens only, so hiding it on
+// desktop is up to CSS.
+import SnackCoupon from "../SnackCoupon/SnackCoupon.astro";
+import SnackPack from "../SnackPack/SnackPack.astro";
+import type { SnackCategory } from "../../../data/snacks";
+
+type Props = {
+  categories: SnackCategory[];
+};
+
+const { categories } = Astro.props;
+---
+
+<section class="snack-prizes" aria-label="Your snack">
+  {
+    /* JS only: shown before anything's been vended. Starts hidden so the
+      no-JS list doesn't open with a promise it can't keep. */
+  }
+  <div class="snack-prizes__placeholder" hidden>
+    <svg class="snack-prizes__star" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+      ></path>
+    </svg>
+    <p class="snack-prizes__placeholder-title">Your snack unwraps here.</p>
+    <p class="snack-prizes__placeholder-text">
+      Every wrapper holds one good thing to read, watch, hear or wander into.
+    </p>
+  </div>
+
+  {
+    categories.map((category) => (
+      <section
+        class="snack-prizes__category"
+        data-code={category.code}
+        aria-labelledby={`snack-prizes-${category.code.toLowerCase()}`}
+      >
+        <h2
+          class="snack-prizes__heading"
+          id={`snack-prizes-${category.code.toLowerCase()}`}
+        >
+          {`${category.code} · ${category.shelf}`}
+        </h2>
+        <div class="snack-prizes__keepsake" aria-hidden="true" hidden>
+          <span class="snack-prizes__keepsake-pack">
+            <SnackPack kind={category.kind} />
+          </span>
+          <p class="snack-prizes__keepsake-label">
+            {`You unwrapped ${category.code}`}
+          </p>
+          <p class="snack-prizes__keepsake-shelf">{category.shelf}</p>
+        </div>
+        <ul class="snack-prizes__list" role="list">
+          {category.items.map((item, index) => (
+            <li class="snack-prizes__item">
+              <SnackCoupon category={category} item={item} index={index} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</section>
+
+<style lang="scss">
+  @use "./SnackPrizes.scss";
+</style>

@@ -1,0 +1,279 @@
+// Snack coupon — ported from the design canvas's Coupon component (Claude
+// wrote these at Christina's request; a starting point to tweak).
+// Per-category colors come in as custom properties on .snack-coupon:
+// --snack-coupon-color (header, kicker, badge, CTA) and --snack-coupon-tint
+// (art panel). Every category color clears 4.5:1 on the coupon paper and
+// against the cream text set on it.
+@use "../../../styles/motion" as *;
+@use "../../../styles/internet-snacks/visually-hidden" as *;
+
+.snack-coupon {
+  position: relative;
+  width: 100%;
+  font-family: var(--snack-font-body);
+  color: var(--snack-color-ink);
+  background: var(--snack-color-coupon);
+  border-radius: 4px;
+  box-shadow:
+    0 22px 40px -18px rgb(42 26 23 / 45%),
+    0 1px 2px rgb(42 26 23 / 15%);
+
+  // Unwraps (flips down from the top edge) each time it's shown; CSS
+  // animations restart whenever an element goes from hidden to shown.
+  @include motion-safe {
+    transform-origin: 50% 0;
+    animation: snack-unwrap 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  // ===== Header: wavy bottom edge =====
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 54px;
+    padding: 0 22px 8px;
+    color: var(--snack-color-cream);
+    background: var(--snack-coupon-color);
+    border-radius: 4px 4px 0 0;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 82%,
+      95% 100%,
+      90% 82%,
+      85% 100%,
+      80% 82%,
+      75% 100%,
+      70% 82%,
+      65% 100%,
+      60% 82%,
+      55% 100%,
+      50% 82%,
+      45% 100%,
+      40% 82%,
+      35% 100%,
+      30% 82%,
+      25% 100%,
+      20% 82%,
+      15% 100%,
+      10% 82%,
+      5% 100%,
+      0 82%
+    );
+  }
+
+  &__prize {
+    margin: 0;
+    font-family: var(--snack-font-script);
+    font-size: 20px;
+  }
+
+  &__number {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+  }
+
+  // ===== Body =====
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 24px 20px;
+  }
+
+  &__kicker {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 11px;
+    color: var(--snack-coupon-color);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  &__art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 168px;
+    overflow: hidden;
+    background: var(--snack-coupon-tint);
+    border-radius: 3px;
+  }
+
+  &__stripes {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 35%) 0 10px,
+      transparent 10px 20px
+    );
+  }
+
+  &__badge {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    margin: 0;
+    color: var(--snack-color-cream);
+    background: var(--snack-coupon-color);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 6px var(--snack-color-coupon),
+      0 0 0 7px var(--snack-coupon-color);
+  }
+
+  &__badge-text {
+    font-family: var(--snack-font-display);
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  &__badge-sub {
+    margin-top: 5px;
+    font-family: var(--snack-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+  }
+
+  &__title {
+    margin: 6px 0 0;
+    font-family: var(--snack-font-serif);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.08;
+
+    // Focus lands here (from script) after unwrapping. Mouse/touch users get
+    // no ring; keyboard users keep the page's focus ring.
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  &__by {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 13px;
+    line-height: 1.4;
+    color: #5a4a40;
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #3a2c26;
+  }
+
+  // ===== Perforation: dashed line with two punched notches =====
+  &__perforation {
+    position: relative;
+    height: 0;
+    margin: 0 16px;
+    border-top: 2px dashed rgb(42 26 23 / 25%);
+  }
+
+  // The notches are "holes", so they match the page behind the coupon.
+  &__notch {
+    position: absolute;
+    top: -11px;
+    width: 20px;
+    height: 20px;
+    background: var(--snack-color-wallpaper);
+    border-radius: 50%;
+  }
+
+  &__notch--left {
+    left: -26px;
+  }
+
+  &__notch--right {
+    right: -26px;
+  }
+
+  // ===== Footer =====
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 24px 18px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  &__cta {
+    display: flex;
+    flex: 1 1 120px;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--snack-color-coupon);
+    text-decoration: none;
+    background: var(--snack-coupon-color);
+    border-radius: 999px;
+    transition: var(--snack-hover-transition);
+
+    // Each category's own color, darkened (cream text stays ≥ 7.9:1).
+    &:hover {
+      background: color-mix(in srgb, var(--snack-coupon-color) 82%, #000);
+    }
+  }
+
+  &__back {
+    flex: 0 0 auto;
+    min-height: 46px;
+    padding: 0 16px;
+    font-family: var(--snack-font-body);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--snack-color-ink);
+    cursor: pointer;
+    background: transparent;
+    border: 1.5px solid var(--snack-color-ink);
+    border-radius: 999px;
+    transition: var(--snack-hover-transition);
+
+    &:hover {
+      background: var(--snack-color-hover-tint);
+    }
+  }
+
+  &__fine-print {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 10.5px;
+    color: var(--snack-color-ink-mute);
+    text-align: center;
+    letter-spacing: 0.08em;
+  }
+
+  // Extra link text for screen readers only (see the CTA comment).
+  &__hidden {
+    @include visually-hidden;
+  }
+}
+
+@keyframes snack-unwrap {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-75deg) scale(0.92);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

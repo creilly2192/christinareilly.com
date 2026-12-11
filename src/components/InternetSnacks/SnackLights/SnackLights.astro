@@ -1,0 +1,94 @@
+---
+// The string of holiday lights across the top of the page, ported from the
+// design canvas's Main/Mobile frames (their `swag()` helper). Purely
+// decorative (aria-hidden), static — no twinkling.
+//
+// The design draws a different garland per frame: 1440px wide with 16
+// bulbs on desktop, 390px with 9 on mobile. Both are rendered here and
+// SnackLights.scss shows one, at the page's 40rem breakpoint.
+
+// Bulb colors cycle through the page palette; each glows in its own color.
+const COLORS = ["#C9A55A", "#E9B9BE", "#BFD9E2", "#2F4A3A", "#A8322C"];
+const GLOWS = [
+  "rgb(201 165 90 / 60%)",
+  "rgb(233 185 190 / 70%)",
+  "rgb(191 217 226 / 80%)",
+  "rgb(47 74 58 / 25%)",
+  "rgb(168 50 44 / 35%)",
+];
+
+type Bulb = {
+  x: number;
+  y: number;
+  rotate: number;
+  color: string;
+  glow: string;
+};
+type Garland = { width: number; wire: string; bulbs: Bulb[] };
+
+// A wire `width` px long that sags `sag` px per ~720px span (one quadratic
+// curve per span), with `perSpan` bulbs hung evenly along each span. Each
+// bulb is placed on the curve and tilted to its slope, so it hangs plumb
+// against the wire.
+const garland = (width: number, sag: number, perSpan: number): Garland => {
+  const spans = Math.round(width / 720) || 1;
+  const spanWidth = width / spans;
+  const bulbs: Bulb[] = [];
+  let wire = "M0 6";
+  for (let s = 0; s < spans; s++) {
+    const x0 = s * spanWidth;
+    wire += ` Q${x0 + spanWidth / 2} ${6 + sag * 2} ${x0 + spanWidth} 6`;
+    for (let i = 0; i < perSpan; i++) {
+      const t = (i + 0.5) / perSpan;
+      const k = s * perSpan + i;
+      const slope = (2 * (1 - 2 * t) * sag * 2) / spanWidth;
+      bulbs.push({
+        x: Number((x0 + spanWidth * t).toFixed(1)),
+        y: Number((6 + 2 * (1 - t) * t * sag * 2).toFixed(1)),
+        rotate: Number(((Math.atan(slope) * 180) / Math.PI).toFixed(1)),
+        color: COLORS[k % COLORS.length],
+        glow: GLOWS[k % GLOWS.length],
+      });
+    }
+  }
+  return { width, wire, bulbs };
+};
+
+// The design's numbers: desktop 1440px / sag 32 / 8 a span, mobile 390 / 22 / 9.
+const garlands = [
+  { size: "wide", ...garland(1440, 32, 8) },
+  { size: "narrow", ...garland(390, 22, 9) },
+];
+---
+
+{
+  garlands.map(({ size, width, wire, bulbs }) => (
+    <div
+      class:list={["snack-lights", `snack-lights--${size}`]}
+      style={`--lights-width: ${width}px;`}
+      aria-hidden="true"
+    >
+      <svg
+        class="snack-lights__wire"
+        width={width}
+        height="90"
+        viewBox={`0 0 ${width} 90`}
+      >
+        <path d={wire} />
+      </svg>
+      {bulbs.map((bulb) => (
+        <span
+          class="snack-lights__bulb"
+          style={`left: ${bulb.x}px; top: ${bulb.y}px; --bulb-rotate: ${bulb.rotate}deg; --bulb-color: ${bulb.color}; --bulb-glow: ${bulb.glow};`}
+        >
+          <span class="snack-lights__cap" />
+          <span class="snack-lights__glass" />
+        </span>
+      ))}
+    </div>
+  ))
+}
+
+<style lang="scss">
+  @use "./SnackLights.scss";
+</style>

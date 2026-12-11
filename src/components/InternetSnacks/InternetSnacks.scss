@@ -1,0 +1,260 @@
+// Internet Snacks page shell — ported from the design canvas's Main
+// (desktop) and Mobile frames (Claude wrote these at Christina's request; a
+// starting point to tweak). Tokens: --snack-* in
+// src/styles/internet-snacks/_tokens.scss.
+
+// Below this the page is one column (same value as SnackPrizes.scss).
+$narrow: 40rem;
+
+// The design's wallpaper tile: two blush pinstripes, a gold star and a green
+// dot on cream, 56px square. (The design's paper-grain noise is left out.)
+$wallpaper-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect width='2' height='56' fill='%23E9B9BE' opacity='.4'/%3E%3Crect x='6' width='1' height='56' fill='%23E9B9BE' opacity='.4'/%3E%3Cpath d='M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z' transform='translate(26 9) scale(.42)' fill='%23C9A55A' opacity='.5'/%3E%3Ccircle cx='31' cy='42' r='1.5' fill='%232F4A3A' opacity='.2'/%3E%3C/svg%3E");
+
+.internet-snacks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: var(--snack-font-body);
+  color: var(--snack-color-ink);
+  background: var(--snack-color-wallpaper) $wallpaper-tile;
+
+  // Candy-stripe band across the top edge.
+  &::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 10px;
+    content: "";
+    background: repeating-linear-gradient(
+      135deg,
+      var(--snack-color-accent) 0 14px,
+      #f5ecd8 14px 28px
+    );
+  }
+
+  // ===== Header =====
+  &__header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    padding: 64px 24px 0;
+    text-align: center;
+  }
+
+  &__edition {
+    padding: 6px 14px;
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: var(--snack-color-cream);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid var(--snack-color-accent);
+    border-radius: 999px;
+    background-color: var(--snack-color-accent);
+  }
+
+  // 84px on desktop down to the Mobile frame's 46px.
+  &__title {
+    margin: 1rem 0;
+    font-family: var(--snack-font-display);
+    font-size: clamp(2.875rem, 7vw, 4.25rem);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--snack-color-accent);
+    text-shadow: 3px 3px 0 var(--snack-color-gold);
+  }
+
+  &__deck {
+    margin: 0;
+    font-family: var(--snack-font-serif);
+    font-size: clamp(1.125rem, 2vw, 1.4375rem);
+    line-height: 1.35;
+    color: var(--snack-color-ink-soft);
+  }
+
+  // ===== Main: how-to | machine | coupon =====
+  &__main {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: 1392px;
+    padding: 44px 24px 0;
+  }
+
+  // ===== How to snack (JS only) =====
+  // A paper panel, so the steps aren't read over the busy wallpaper (its
+  // stars and pinstripes pulled the muted note and gold step numbers under
+  // 4.5:1). On coupon paper they're all well above it.
+  &__how {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 260px;
+    padding: 24px 22px;
+    margin-top: 36px;
+    background: var(--snack-color-coupon);
+    border: 1.5px solid rgb(42 26 23 / 15%);
+    border-radius: 10px;
+    box-shadow: 0 12px 24px -16px rgb(42 26 23 / 35%);
+  }
+
+  &__how-title {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--snack-color-accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    counter-reset: snack-step;
+  }
+
+  // Step numbers in Ultra, as in the design (a counter, so the <ol> keeps
+  // its real list semantics).
+  &__step {
+    display: flex;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--snack-color-ink-soft);
+    counter-increment: snack-step;
+
+    &::before {
+      flex: 0 0 22px;
+      font-family: var(--snack-font-display);
+      font-size: 18px;
+      color: var(--snack-color-gold-deep);
+      content: counter(snack-step);
+    }
+  }
+
+  &__sound {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 16px;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    color: var(--snack-color-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    background: transparent;
+    border: 1.5px solid var(--snack-color-ink);
+    border-radius: 999px;
+    transition: var(--snack-hover-transition);
+
+    &:hover {
+      background: var(--snack-color-hover-tint);
+    }
+
+    // On: filled Lodge green, darkening on hover like every other button.
+    &[aria-pressed="true"] {
+      color: var(--snack-color-cream);
+      background: var(--snack-color-accent);
+      border-color: var(--snack-color-accent);
+
+      &:hover {
+        background: var(--snack-color-accent-hover);
+      }
+    }
+  }
+
+  &__note {
+    margin: 0;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--snack-color-ink-mute);
+  }
+
+  // ===== Footer =====
+  &__footer {
+    position: relative;
+    padding: 40px 24px 32px;
+    margin-top: auto;
+    font-family: var(--snack-font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--snack-color-ink-soft);
+    text-align: center;
+    letter-spacing: 0.06em;
+  }
+
+  &__footer-text {
+    margin: 0;
+  }
+
+  &__footer-link {
+    color: var(--snack-color-accent);
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--snack-color-accent-hover);
+    }
+  }
+
+  // ===== Narrow screens (the design's 390px Mobile frame) =====
+  @media (width < $narrow) {
+    &__header {
+      gap: 12px;
+      padding: 72px 20px 0;
+    }
+
+    &__deck {
+      max-width: 300px;
+    }
+
+    &__edition {
+      padding: 5px 12px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+    }
+
+    &__main {
+      flex-direction: column;
+      gap: 26px;
+      align-items: center;
+      padding: 24px 16px 0;
+    }
+
+    &__how {
+      width: min(100%, 350px);
+      margin-top: 0;
+    }
+
+    &__footer {
+      padding: 32px 20px 28px;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+  }
+}
+
+// Narrow screens: once a snack is unwrapped, the coupon replaces the machine
+// (the design's mobile reveal). Focus is already on the coupon title, and
+// "Back to the machine" brings the machine back. :global() because
+// .snack-machine lives in SnackMachine's template, not this one (Astro
+// scoping — a plain selector here would never match).
+@media (width < $narrow) {
+  .internet-snacks[data-phase="revealed"] :global(.snack-machine) {
+    display: none;
+  }
+}

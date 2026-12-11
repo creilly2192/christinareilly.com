@@ -1,0 +1,205 @@
+---
+// The vending machine, ported from the design canvas's Machine component.
+// It renders in its idle state; the page script (InternetSnacks/machine.ts)
+// drives every later state by setting `data-phase`
+// (idle → entering → selected → dropping → tray → revealed) and `data-code`
+// on the root, and CSS styles each state off those attributes.
+//
+// One machine for every screen size: the compact (mobile) layout comes from
+// a container query on .snack-machine (step 7), not a separate component.
+import SnackPack from "../SnackPack/SnackPack.astro";
+import type { SnackCategory } from "../../../data/snacks";
+
+type Props = {
+  categories: SnackCategory[];
+};
+
+const { categories } = Astro.props;
+
+// Keypad, in the design's order (3 columns on desktop, one row of 6 compact).
+const keys = ["A", "B", "CLR", "1", "2", "3"];
+
+// Marquee bulbs across the top of the sign.
+const bulbs = Array.from({ length: 9 }, (_, i) => i);
+
+// The coil under each pack: a squiggle drawn as repeated quadratic curves,
+// one 12-unit wave at a time, wide enough for a shelf cell (~105px in the
+// design). The SVG stretches to the cell's width in CSS.
+const coilWidth = 105;
+const coilPath =
+  "M0 9 " + "q3 -9 6 0 t6 0 ".repeat(Math.ceil(coilWidth / 12)).trim();
+---
+
+{
+  /* `hidden` until the script runs: without JS the machine can't vend, so
+    the page shows the plain coupon list (SnackPrizes) instead. */
+}
+<div class="snack-machine" data-phase="idle" data-code="" hidden>
+  <div class="snack-machine__cabinet">
+    {/* ===== Lit sign ===== */}
+    <div class="snack-machine__sign">
+      <div class="snack-machine__bulbs" aria-hidden="true">
+        {bulbs.map(() => <span class="snack-machine__bulb" />)}
+      </div>
+      {
+        /* The wordmark repeats the page's h1, so screen readers skip it; the
+          "free" line is real information and stays readable. */
+      }
+      <p class="snack-machine__wordmark" aria-hidden="true">Internet Snacks</p>
+      <p class="snack-machine__tagline">
+        <svg class="snack-machine__star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+          ></path>
+        </svg>
+        All snacks are free
+        <svg class="snack-machine__star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+          ></path>
+        </svg>
+      </p>
+    </div>
+
+    <div class="snack-machine__body">
+      {/* ===== Glass front: 3×2 shelf of snacks ===== */}
+      <div class="snack-machine__glass">
+        {
+          /* role="list" because Safari drops list semantics from a <ul>
+            styled as a grid/flex container. */
+        }
+        <ul class="snack-machine__slots" role="list">
+          {
+            categories.map((category) => (
+              <li
+                class:list={[
+                  "snack-machine__slot",
+                  `snack-machine__slot--${category.code.toLowerCase()}`,
+                ]}
+                data-code={category.code}
+                data-shelf={category.shelf}
+              >
+                <button
+                  type="button"
+                  class="snack-machine__pick"
+                  aria-label={`${category.code}, ${category.shelf}`}
+                >
+                  <SnackPack kind={category.kind} />
+                </button>
+                <svg
+                  class="snack-machine__coil"
+                  viewBox={`0 0 ${coilWidth} 18`}
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path class="snack-machine__coil-back" d={coilPath} />
+                  <path class="snack-machine__coil-front" d={coilPath} />
+                </svg>
+                <span class="snack-machine__rail" aria-hidden="true" />
+                {/* The button's name already says the code and shelf. */}
+                <span class="snack-machine__tag" aria-hidden="true">
+                  {category.code} · FREE
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <span class="snack-machine__glare" aria-hidden="true"></span>
+      </div>
+
+      {/* ===== Controls: LED, keypad, coin plate, sticker, light ===== */}
+      <div class="snack-machine__controls">
+        <div class="snack-machine__display">
+          {
+            /* Visual only. Screen reader updates go through one visually
+              hidden status line (below), not this LED, so the same change
+              isn't announced twice. */
+          }
+          <p class="snack-machine__led" aria-hidden="true">SELECT</p>
+          {
+            /* Compact layout only: the COLLECT light moves up next to the LED. */
+          }
+          <span
+            class="snack-machine__light snack-machine__light--compact"
+            aria-hidden="true"></span>
+        </div>
+
+        <div class="snack-machine__keypad" role="group" aria-label="Keypad">
+          {
+            keys.map((key) => (
+              <button
+                type="button"
+                class:list={[
+                  "snack-machine__key",
+                  { "snack-machine__key--clear": key === "CLR" },
+                ]}
+                data-key={key}
+                aria-label={key === "CLR" ? "Clear selection" : undefined}
+              >
+                {key}
+              </button>
+            ))
+          }
+        </div>
+
+        {/* Wide layout only (hidden when compact): plate, sticker, light. */}
+        <div class="snack-machine__plate">
+          <span class="snack-machine__coin-slot" aria-hidden="true"></span>
+          <p class="snack-machine__plate-text">No coins needed</p>
+        </div>
+
+        <p class="snack-machine__sticker" aria-hidden="true">
+          <span class="snack-machine__sticker-text">Season’s Eatings!</span>
+          <span class="snack-machine__sticker-sub">EST. DEC 2026</span>
+        </p>
+
+        <p class="snack-machine__collect" aria-hidden="true">
+          <span class="snack-machine__light"></span>
+          COLLECT
+        </p>
+      </div>
+    </div>
+
+    {/* ===== Tray: where the pack lands ===== */}
+    <div class="snack-machine__tray">
+      <span class="snack-machine__flap" aria-hidden="true">PUSH · COLLECT</span>
+      <span class="snack-machine__tray-empty" aria-hidden="true">
+        YOUR SNACK LANDS HERE
+      </span>
+      {
+        /* Shown in the "tray" phase. One pack per category sits inside; the
+          script un-hides the one that was vended and sets the button's
+          name ("Take your Jingle Jams from the tray and unwrap it"). */
+      }
+      <button type="button" class="snack-machine__take" hidden>
+        {
+          categories.map((category) => (
+            <span
+              class="snack-machine__tray-pack"
+              data-code={category.code}
+              hidden
+            >
+              <SnackPack kind={category.kind} />
+            </span>
+          ))
+        }
+      </button>
+      <span class="snack-machine__unwrap-hint" aria-hidden="true" hidden>
+        TAP TO UNWRAP
+      </span>
+    </div>
+  </div>
+
+  <div class="snack-machine__feet" aria-hidden="true">
+    <span class="snack-machine__foot"></span>
+    <span class="snack-machine__foot"></span>
+  </div>
+
+  {
+    /* The machine's one screen reader announcer ("A2, Jingle Jams:
+      dispensing"…). Filled in by the page script. */
+  }
+  <p class="snack-machine__status" role="status"></p>
+</div>
+
+<style lang="scss">
+  @use "./SnackMachine.scss";
+</style>

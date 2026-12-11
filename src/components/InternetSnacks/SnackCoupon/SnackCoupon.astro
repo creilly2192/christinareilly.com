@@ -1,0 +1,103 @@
+---
+// The unwrapped "prize" — one coupon per snack item, ported from the design
+// canvas's Coupon component. Every item in every pool is rendered as a
+// coupon in the page's HTML. With JS, step 6's script shows only the one
+// just vended; without JS they all show as a plain list (see SnackPrizes).
+import type { SnackCategory, SnackItem } from "../../../data/snacks";
+
+type Props = {
+  category: SnackCategory;
+  item: SnackItem;
+  index: number; // position in the category's pool, for a unique id
+};
+
+const { category, item, index } = Astro.props;
+
+// Stable ids: the script finds coupons by these, and moves focus to the
+// title after unwrapping.
+const id = `snack-${category.code.toLowerCase()}-${index + 1}`;
+const titleId = `${id}-title`;
+
+// The category's two colors, as custom properties for SnackCoupon.scss to
+// read (header, badge, CTA in --snack-coupon-color; art panel in -tint).
+const colorVars = `--snack-coupon-color: ${category.color}; --snack-coupon-tint: ${category.tint};`;
+---
+
+<article
+  class="snack-coupon"
+  id={id}
+  data-code={category.code}
+  aria-labelledby={titleId}
+  style={colorVars}
+>
+  {/* ===== Wavy header ===== */}
+  <div class="snack-coupon__header">
+    <p class="snack-coupon__prize">Prize inside!</p>
+    <p class="snack-coupon__number">NO. {category.code}</p>
+  </div>
+
+  {/* ===== Details ===== */}
+  <div class="snack-coupon__body">
+    <p class="snack-coupon__kicker">{`${category.shelf} · ${item.medium}`}</p>
+
+    <div class="snack-coupon__art">
+      <span class="snack-coupon__stripes" aria-hidden="true"></span>
+      <p class="snack-coupon__badge">
+        <span class="snack-coupon__badge-text">{item.badge}</span>
+        <span class="snack-coupon__badge-sub">{item.badgeSub}</span>
+      </p>
+    </div>
+
+    {
+      /* tabindex="-1" so the script can move focus here after unwrapping
+        (headings aren't focusable otherwise); it stays out of the Tab order. */
+    }
+    <h3 class="snack-coupon__title" id={titleId} tabindex="-1">
+      {item.title}
+    </h3>
+    <p class="snack-coupon__by">{item.by}</p>
+    <p class="snack-coupon__description">{item.description}</p>
+  </div>
+
+  {/* ===== Perforation: dashed line with two punched notches ===== */}
+  <div class="snack-coupon__perforation" aria-hidden="true">
+    <span class="snack-coupon__notch snack-coupon__notch--left"></span>
+    <span class="snack-coupon__notch snack-coupon__notch--right"></span>
+  </div>
+
+  {/* ===== Actions ===== */}
+  <div class="snack-coupon__footer">
+    <div class="snack-coupon__actions">
+      {
+        /* The hidden text gives each CTA a unique name ("Read it, A Christmas
+          Memory, opens in a new tab") instead of six bare "Read it"s; the
+          visible text still starts the name, so voice control matches it. */
+      }
+      <a
+        class="snack-coupon__cta"
+        href={item.href}
+        target="_blank"
+        rel="noopener"
+      >
+        {item.cta}
+        <span class="snack-coupon__hidden"
+          >{`, ${item.title}, opens in a new tab`}</span
+        >
+      </a>
+      {
+        /* Only useful with JS (it closes the coupon and returns to the
+          machine), so it starts hidden; the script un-hides it. */
+      }
+      <button type="button" class="snack-coupon__back" hidden>
+        Back to the machine
+      </button>
+    </div>
+    <p class="snack-coupon__fine-print">
+      Good through December · Redeemable anywhere with Wi-Fi
+    </p>
+  </div>
+</article>
+
+<style lang="scss">
+  @use "./SnackCoupon.scss";
+</style>

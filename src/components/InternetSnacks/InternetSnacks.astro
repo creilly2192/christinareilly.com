@@ -1,0 +1,88 @@
+---
+// Internet Snacks page shell: header (edition pill, title, deck), the main
+// area, and the footer with the link back to christinareilly.com.
+// The string of lights across the top is SnackLights (decoration only).
+//
+// The page's one script (machine.ts, loaded at the bottom) runs the machine.
+// Everything that only works with it starts `hidden` and the script reveals
+// it, so without JS the page is just the header, the coupon list and footer.
+
+import SnackLights from "./SnackLights/SnackLights.astro";
+import SnackMachine from "./SnackMachine/SnackMachine.astro";
+import SnackPrizes from "./SnackPrizes/SnackPrizes.astro";
+import { snackCategories } from "../../data/snacks";
+
+// Sister shops linked in the footer (the same projects as on /projects).
+const trioHref = "https://trioreads.netlify.app/app";
+const albumLogHref = "https://www.albumlog.app";
+---
+
+<div class="internet-snacks">
+  <SnackLights />
+
+  <header class="internet-snacks__header">
+    <p class="internet-snacks__edition">Holiday Edition · December 2026</p>
+    <h1 class="internet-snacks__title">Internet Snacks</h1>
+    <p class="internet-snacks__deck">
+      Little treats from the internet, just in time for the holidays.
+    </p>
+  </header>
+
+  <main class="internet-snacks__main">
+    <aside class="internet-snacks__how" aria-labelledby="how-to-snack" hidden>
+      <h2 class="internet-snacks__how-title" id="how-to-snack">How to snack</h2>
+      <ol class="internet-snacks__steps">
+        <li class="internet-snacks__step">
+          Tap a package, or key in its code: A, then 2.
+        </li>
+        <li class="internet-snacks__step">
+          Watch the coil turn and your snack drop.
+        </li>
+        <li class="internet-snacks__step">
+          Take it from the tray and unwrap it.
+        </li>
+      </ol>
+      {
+        /* Off by default. The name stays "Sound" and aria-pressed carries
+          the on/off state; the visible ON/OFF is for sighted users only, so
+          the state isn't read twice. */
+      }
+      <button type="button" class="internet-snacks__sound" aria-pressed="false">
+        Sound{" "}
+        <span class="internet-snacks__sound-state" aria-hidden="true">
+          · Off
+        </span>
+      </button>
+      <p class="internet-snacks__note">
+        Six shelves, one snack at a time. Restocked weekly through December.
+      </p>
+    </aside>
+
+    <SnackMachine categories={snackCategories} />
+    <SnackPrizes categories={snackCategories} />
+  </main>
+
+  <footer class="internet-snacks__footer">
+    {
+      /* One line in the design, separated by middots. Spaces around inline
+        links are explicit ({" "}) because Astro 7's compression drops a line
+        break between text and an element (see CLAUDE.md). */
+    }
+    <p class="internet-snacks__footer-text">
+      Stocked by{" "}
+      <a class="internet-snacks__footer-link" href="/">Christina Reilly</a>
+      {" "}· a small experiment, restocked seasonally · sister shops:{" "}
+      <a class="internet-snacks__footer-link" href={trioHref}>Trio</a>
+      {" "}&amp;{" "}
+      <a class="internet-snacks__footer-link" href={albumLogHref}>Album Log</a>
+    </p>
+  </footer>
+</div>
+
+<script>
+  import "./machine.ts";
+</script>
+
+<style lang="scss">
+  @use "./InternetSnacks.scss";
+</style>
