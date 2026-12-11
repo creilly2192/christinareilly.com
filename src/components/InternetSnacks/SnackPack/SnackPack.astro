@@ -1,13 +1,13 @@
 ---
 // One snack package — six wrapper designs, picked by `kind`. Ported from the
-// design canvas's Pack component.
+// design canvas's Pack component (the recipes & drinks edition).
 //
 // Sizing: the design sizes everything in `em` off the root's font-size
 // (12em × 16em at font-size 10px), so whoever places a pack (the machine's
 // shelf, the tray, mobile) scales it by setting font-size on its container.
 //
 // The whole pack is decorative (aria-hidden): the button/slot it sits in
-// carries the accessible name ("A1, Brain Candy"), so the shelf name printed
+// carries the accessible name ("A1, Cookie Jar"), so the shelf name printed
 // on the wrapper would only be read twice.
 //
 // The illustrations' inline SVG fills are part of the artwork, ported as-is
@@ -20,258 +20,264 @@ type Props = {
 
 const { kind } = Astro.props;
 
-// Mystery Mix's starburst: a 32-point star, alternating long/short spikes.
-const burstPoints = Array.from({ length: 32 }, (_, i) => {
-  const radius = i % 2 ? 38 : 49;
-  const angle = (i * Math.PI) / 16;
-  const x = (50 + radius * Math.cos(angle)).toFixed(1);
-  const y = (50 + radius * Math.sin(angle)).toFixed(1);
-  return `${x},${y}`;
-}).join(" ");
+// Cookie Jar's cookies: one span per cookie, positioned and colored in
+// SnackPack.scss via the --n modifier.
+const cookies = [1, 2, 3, 4, 5, 6, 7, 8];
 
-// Web Wonders' gumball window: one span per gumball, positioned and colored
-// in SnackPack.scss via the --n modifier.
-const gumballs = [1, 2, 3, 4, 5, 6, 7];
-
-// Snowed In's popcorn: four puffs above the bucket.
-const puffs = [1, 2, 3, 4];
+// Festive Fizz's bubbles, floating beside the bottle.
+const bubbles = [1, 2, 3];
 ---
 
 <div class:list={["snack-pack", `snack-pack--${kind}`]} aria-hidden="true">
   {
-    /* ===== A1 · Brain Candy — candy bar with a crimped gold top ===== */
-    kind === "brain" && (
+    /* ===== A1 · Cookie Jar — glass jar, green lid, pink label ===== */
+    kind === "cookie" && (
       <>
-        <div class="snack-pack__crimp" />
+        <span class="snack-pack__knob" />
+        <span class="snack-pack__lid" />
+        <span class="snack-pack__neck" />
+        <div class="snack-pack__jar">
+          {cookies.map((n) => (
+            <span
+              class:list={["snack-pack__cookie", `snack-pack__cookie--${n}`]}
+            />
+          ))}
+          <div class="snack-pack__tag">
+            <span class="snack-pack__label">NO.01 · BAKED DAILY</span>
+            <span class="snack-pack__name">
+              Cookie
+              <br />
+              Jar
+            </span>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  {
+    /* ===== A2 · Warm Sips — vintage cocoa tin with a steaming mug ===== */
+    kind === "sips" && (
+      <>
+        <svg class="snack-pack__steam" viewBox="0 0 50 24">
+          <path
+            d="M12 22C8 16 16 12 12 4M25 22C21 15 29 11 25 2M38 22C34 16 42 12 38 4"
+            fill="none"
+            stroke="#9FC3CF"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="snack-pack__lid" />
         <div class="snack-pack__body">
-          <span class="snack-pack__label">NO.01 · FINE READS</span>
+          <span class="snack-pack__label">WINTER BLEND</span>
           <span class="snack-pack__name">
-            Brain
+            Warm
             <br />
-            Candy
+            Sips
           </span>
-          <span class="snack-pack__stripe" />
-          <svg class="snack-pack__art" viewBox="0 0 40 24">
+          <svg class="snack-pack__art" viewBox="0 0 44 30">
             <path
-              d="M20 5C14 1 6 2 2 4V22C6 20 14 19 20 23C26 19 34 20 38 22V4C34 2 26 1 20 5Z"
+              d="M6 6H32V20C32 25 28 28 23 28H15C10 28 6 25 6 20Z"
               fill="#F4E8CF"
-              stroke="#7A1F2B"
-              stroke-width="1.5"
+              stroke="#1F5A73"
+              stroke-width="1.6"
             />
             <path
-              d="M20 5V23M6 8C10 7 14 7 17 9M6 12C10 11 14 11 17 13M23 9C26 7 30 7 34 8M23 13C26 11 30 11 34 12"
-              stroke="#7A1F2B"
-              stroke-width="1"
+              d="M32 10C40 10 40 20 32 20"
               fill="none"
+              stroke="#1F5A73"
+              stroke-width="1.6"
+            />
+            <ellipse cx="19" cy="7" rx="12" ry="2.4" fill="#7A4A2A" />
+            <rect
+              x="12"
+              y="3.5"
+              width="4"
+              height="4"
+              rx="1"
+              fill="#FFFFFF"
+              stroke="#E3D6C3"
+              stroke-width=".6"
+            />
+            <rect
+              x="19"
+              y="2.5"
+              width="4"
+              height="4"
+              rx="1"
+              fill="#FFFFFF"
+              stroke="#E3D6C3"
+              stroke-width=".6"
+            />
+            <path
+              d="M14 17L19 22L24 17"
+              fill="none"
+              stroke="#A8322C"
+              stroke-width="1.4"
             />
           </svg>
-          <span class="snack-pack__footnote">ESSAYS &amp; STORIES</span>
+          <span class="snack-pack__stripe" />
         </div>
       </>
     )
   }
 
   {
-    /* ===== A2 · Jingle Jams — crimped-both-ends bag with a record ===== */
-    kind === "jingle" && (
-      <div class="snack-pack__body">
-        <span class="snack-pack__perforation snack-pack__perforation--top" />
-        <span class="snack-pack__perforation snack-pack__perforation--bottom" />
-        <span class="snack-pack__label">HOLIDAY HI-FI</span>
-        <svg class="snack-pack__art" viewBox="0 0 60 60">
-          <circle cx="30" cy="30" r="29" fill="#1D1D1F" />
-          <circle cx="30" cy="30" r="24" fill="none" stroke="#3A3A3E" />
-          <circle cx="30" cy="30" r="19" fill="none" stroke="#3A3A3E" />
-          <circle cx="30" cy="30" r="11" fill="#B23A33" />
-          <path d="M24 30h12M27 33h6" stroke="#F4E8CF" stroke-width="1.2" />
-          <circle cx="30" cy="30" r="1.6" fill="#F4E8CF" />
-          <path
-            d="M12 16A22 22 0 0 1 28 7"
-            stroke="#fff"
-            stroke-opacity=".35"
-            stroke-width="2"
-            fill="none"
-          />
-        </svg>
-        <span class="snack-pack__name">
-          Jingle
-          <br />
-          Jams
-        </span>
-        <svg class="snack-pack__notes" viewBox="0 0 44 16">
-          <g fill="#1F5A73">
-            <ellipse
-              cx="5"
-              cy="13"
-              rx="3.2"
-              ry="2.3"
-              transform="rotate(-20 5 13)"
-            />
-            <ellipse
-              cx="17"
-              cy="11"
-              rx="3.2"
-              ry="2.3"
-              transform="rotate(-20 17 11)"
-            />
-            <ellipse
-              cx="36"
-              cy="13"
-              rx="3.2"
-              ry="2.3"
-              transform="rotate(-20 36 13)"
-            />
-          </g>
-          <path
-            d="M7.8 12.5V2.5L19.8 1V10.5M38.8 12.5V2C41 3 42.5 5 41.5 8"
-            stroke="#1F5A73"
-            stroke-width="1.4"
-            fill="none"
-          />
-          <path d="M7.8 2.5L19.8 1V3.4L7.8 4.9Z" fill="#1F5A73" />
-        </svg>
-        <span class="snack-pack__footnote">LONG PLAY · WINTER CUTS</span>
-      </div>
-    )
-  }
-
-  {
-    /* ===== A3 · Snowed In — striped popcorn bucket with a ticket ===== */
-    kind === "snowed" && (
+    /* ===== A3 · Comfort Bites — takeout box with chopsticks ===== */
+    kind === "comfort" && (
       <>
-        {puffs.map((n) => (
-          <span class:list={["snack-pack__puff", `snack-pack__puff--${n}`]} />
-        ))}
-        <div class="snack-pack__bucket" />
-        <span class="snack-pack__rim" />
-        <div class="snack-pack__ticket">
-          <span class="snack-pack__label">NOW SHOWING</span>
-          <span class="snack-pack__name">
-            Snowed
-            <br />
-            In
-          </span>
-          <span class="snack-pack__filmstrip" />
-          <span class="snack-pack__footnote">DOUBLE FEATURE</span>
+        <span class="snack-pack__chopstick snack-pack__chopstick--back" />
+        <span class="snack-pack__chopstick snack-pack__chopstick--front" />
+        <svg class="snack-pack__handle" viewBox="0 0 100 40">
+          <path
+            d="M8 40C8 6 92 6 92 40"
+            fill="none"
+            stroke="#8A837E"
+            stroke-width="3"
+          />
+        </svg>
+        <span class="snack-pack__flap snack-pack__flap--left" />
+        <span class="snack-pack__flap snack-pack__flap--right" />
+        <span class="snack-pack__box" />
+        <div class="snack-pack__tag">
+          <span class="snack-pack__label">HOT &amp; SAVORY</span>
+          <span class="snack-pack__name">Comfort</span>
+          <span class="snack-pack__name-sub">Bites</span>
+          <span class="snack-pack__footnote">STREET FOOD · STEWS</span>
         </div>
       </>
     )
   }
 
   {
-    /* ===== B1 · Nostalgia Bites — biscuit tin with an oval plate ===== */
-    kind === "nostalgia" && (
+    /* ===== B1 · Around the Table — gilt biscuit box with three plates ===== */
+    kind === "table" && (
       <div class="snack-pack__body">
         <div class="snack-pack__frame">
-          <span class="snack-pack__label">EST. 1956 · ASSORTED</span>
+          <span class="snack-pack__label">FESTIVE TRADITIONS</span>
           <div class="snack-pack__plate">
-            <span class="snack-pack__name">Nostalgia</span>
-            <span class="snack-pack__name-sub">BITES</span>
-            <span class="snack-pack__plate-note">ARCHIVAL BISCUITS</span>
+            <span class="snack-pack__name">Around the</span>
+            <span class="snack-pack__name-sub">TABLE</span>
+            <span class="snack-pack__plate-note">MANY KITCHENS</span>
           </div>
           <svg class="snack-pack__art" viewBox="0 0 84 26">
             <circle
               cx="14"
               cy="13"
               r="11"
-              fill="#E5CC8E"
-              stroke="#C9A55A"
-              stroke-width="2"
-              stroke-dasharray="3 2"
-            />
-            <rect
-              x="31"
-              y="3"
-              width="22"
-              height="20"
-              rx="3"
               fill="#F4E8CF"
               stroke="#C9A55A"
-              stroke-width="2"
+              stroke-width="1.5"
             />
-            <circle cx="70" cy="13" r="11" fill="#B07A3C" />
-            <circle cx="70" cy="13" r="5" fill="#7A1F2B" />
-            <circle cx="10" cy="10" r="1.3" fill="#B07A3C" />
-            <circle cx="17" cy="15" r="1.3" fill="#B07A3C" />
-            <circle cx="37" cy="9" r="1.2" fill="#C9A55A" />
-            <circle cx="46" cy="16" r="1.2" fill="#C9A55A" />
+            <circle cx="14" cy="13" r="6" fill="#A8322C" />
+            <circle
+              cx="42"
+              cy="13"
+              r="11"
+              fill="#F4E8CF"
+              stroke="#C9A55A"
+              stroke-width="1.5"
+            />
+            <circle cx="42" cy="13" r="6" fill="#E5CC8E" />
+            <circle cx="40" cy="11" r="1.4" fill="#7A4A2A" />
+            <circle cx="44" cy="15" r="1.4" fill="#7A4A2A" />
+            <circle
+              cx="70"
+              cy="13"
+              r="11"
+              fill="#F4E8CF"
+              stroke="#C9A55A"
+              stroke-width="1.5"
+            />
+            <circle cx="70" cy="13" r="6" fill="#7AA7B8" />
           </svg>
-          <span class="snack-pack__footnote">OLD ADS &amp; ODDITIES</span>
+          <span class="snack-pack__footnote">SERVES EVERYONE</span>
         </div>
       </div>
     )
   }
 
   {
-    /* ===== B2 · Web Wonders — gumball machine with a cursor ===== */
-    kind === "web" && (
-      <div class="snack-pack__body">
-        <span class="snack-pack__label">FIZZY HYPERLINKS</span>
-        <div class="snack-pack__window">
-          {gumballs.map((n) => (
-            <span
-              class:list={["snack-pack__gumball", `snack-pack__gumball--${n}`]}
-            />
-          ))}
-          <svg class="snack-pack__cursor" viewBox="0 0 14 20">
-            <path
-              d="M1 1V16L5 12L8 19L10.5 18L7.5 11H13Z"
-              fill="#1D1D1F"
-              stroke="#fff"
-              stroke-width="1.2"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </div>
-        <span class="snack-pack__name">
-          Web
-          <br />
-          Wonders
-        </span>
-        <span class="snack-pack__checker" />
-      </div>
-    )
-  }
-
-  {
-    /* ===== B3 · Mystery Mix — paper bag with a bow and a starburst ===== */
-    kind === "mystery" && (
+    /* ===== B2 · Festive Fizz — foil-topped bottle with bubbles ===== */
+    kind === "fizz" && (
       <>
-        <div class="snack-pack__crimp" />
-        <div class="snack-pack__body">
-          <svg class="snack-pack__art" viewBox="0 0 100 100">
-            <polygon points={burstPoints} fill="#C9A55A" />
-            <circle cx="50" cy="50" r="31" fill="#B23A33" />
-            <text
-              x="50"
-              y="68"
-              text-anchor="middle"
-              font-family="Shrikhand, serif"
-              font-size="50"
-              fill="#F4E8CF"
-            >
-              ?
-            </text>
-          </svg>
-          <span class="snack-pack__name">Mystery</span>
-          <span class="snack-pack__name-sub">Mix</span>
-          <span class="snack-pack__stamp">NO PEEKING</span>
+        {bubbles.map((n) => (
+          <span
+            class:list={["snack-pack__bubble", `snack-pack__bubble--${n}`]}
+          />
+        ))}
+        <span class="snack-pack__foil" />
+        <span class="snack-pack__neck" />
+        <span class="snack-pack__band" />
+        <span class="snack-pack__bottle" />
+        <div class="snack-pack__tag">
+          <span class="snack-pack__label">CHEERS · NO.05</span>
+          <span class="snack-pack__name">Festive</span>
+          <span class="snack-pack__name-sub">FIZZ</span>
+          <span class="snack-pack__footnote">WITH OR WITHOUT</span>
         </div>
-        <svg class="snack-pack__bow" viewBox="0 0 60 24">
-          <path
-            d="M30 14C22 2 10 4 14 12C17 18 26 15 30 14C34 15 43 18 46 12C50 4 38 2 30 14Z"
-            fill="none"
-            stroke="#7A1F2B"
-            stroke-width="2.5"
-          />
-          <path
-            d="M30 14L22 23M30 14L38 23"
-            stroke="#7A1F2B"
-            stroke-width="2.5"
-          />
-          <circle cx="30" cy="14" r="3" fill="#7A1F2B" />
-        </svg>
       </>
+    )
+  }
+
+  {
+    /* ===== B3 · Kitchen Curiosities — seed-packet envelope, whisk and egg ===== */
+    kind === "curio" && (
+      <div class="snack-pack__body">
+        <span class="snack-pack__flap" />
+        <div class="snack-pack__window">
+          <svg class="snack-pack__art" viewBox="0 0 60 40">
+            <path
+              d="M12 36L24 22"
+              stroke="#7A1F2B"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+            <g fill="none" stroke="#2F4A3A" stroke-width="1.5">
+              <ellipse
+                cx="31"
+                cy="13"
+                rx="5.5"
+                ry="12"
+                transform="rotate(42 31 13)"
+              />
+              <ellipse
+                cx="31"
+                cy="13"
+                rx="2.6"
+                ry="12"
+                transform="rotate(42 31 13)"
+              />
+            </g>
+            <ellipse
+              cx="48"
+              cy="27"
+              rx="7"
+              ry="9"
+              fill="#FBF5E8"
+              stroke="#2F4A3A"
+              stroke-width="1.3"
+            />
+            <path
+              d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+              transform="translate(3 3) scale(.42)"
+              fill="#C9A55A"
+            />
+            <path
+              d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+              transform="translate(50 2) scale(.3)"
+              fill="#A8322C"
+            />
+          </svg>
+        </div>
+        <div class="snack-pack__title">
+          <span class="snack-pack__name">Kitchen</span>
+          <span class="snack-pack__name-sub">Curiosities</span>
+          <span class="snack-pack__label">ODD RECIPES · BIG BAKES</span>
+        </div>
+        <span class="snack-pack__footnote">NET WT. ONE GOOD WEEKEND</span>
+      </div>
     )
   }
 </div>

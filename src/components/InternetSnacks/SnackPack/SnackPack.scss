@@ -1,9 +1,11 @@
-// Snack package — ported from the design canvas's Pack component (Claude
-// wrote these at Christina's request; a starting point to tweak).
-// Everything is in em off the pack's font-size (12em × 16em at 10px), so
-// whoever places a pack scales it by setting font-size on its container.
-// Each wrapper's parts are styled under its --kind modifier, since the same
-// element names (label, name, footnote, art) mean different things per pack.
+// Snack package — ported from the design canvas's Pack component, recipes &
+// drinks edition (Claude wrote these at Christina's request; a starting point
+// to tweak). Everything is in em off the pack's font-size (12em × 16em at
+// 10px), so whoever places a pack scales it by setting font-size on its
+// container. Each wrapper's parts are styled under its --kind modifier, since
+// the same element names (label, name, tag, body) mean different things per
+// pack. Most parts are absolutely placed, as in the design.
+@use "sass:list";
 
 .snack-pack {
   position: relative;
@@ -17,318 +19,314 @@
   // ===== Shared elements =====
   &__label,
   &__footnote,
-  &__plate-note,
-  &__stamp {
+  &__plate-note {
     font-family: var(--snack-font-mono);
   }
 
   &__art,
-  &__notes,
-  &__cursor,
-  &__bow {
+  &__steam,
+  &__handle {
     display: block;
     height: auto;
   }
 
-  // ===== A1 · Brain Candy — candy bar with a crimped gold top =====
-  &--brain {
-    display: flex;
-    flex-direction: column;
+  // ===== A1 · Cookie Jar — glass jar, green lid, pink label =====
+  &--cookie &__knob {
+    position: absolute;
+    top: -0.5em;
+    left: 50%;
+    width: 1.6em;
+    height: 0.9em;
+    margin-left: -0.8em;
+    background: #c9a55a;
+    border-radius: 0.5em 0.5em 0 0;
   }
 
-  &--brain &__crimp {
-    height: 1.6em;
-    margin: 0 0.5em;
-    background: #c9a55a
-      repeating-linear-gradient(
-        100deg,
-        rgb(255 255 255 / 40%) 0 0.3em,
-        transparent 0.3em 0.9em
-      );
-    clip-path: polygon(
-      0 100%,
-      0 40%,
-      6% 0,
-      12% 40%,
-      18% 0,
-      24% 40%,
-      30% 0,
-      36% 40%,
-      42% 0,
-      48% 40%,
-      54% 0,
-      60% 40%,
-      66% 0,
-      72% 40%,
-      78% 0,
-      84% 40%,
-      90% 0,
-      96% 40%,
-      100% 10%,
-      100% 100%
-    );
+  &--cookie &__lid {
+    position: absolute;
+    top: 0.2em;
+    right: 2.3em;
+    left: 2.3em;
+    height: 1.7em;
+    background: #2f4a3a;
+    border-radius: 0.5em 0.5em 0.2em 0.2em;
+    box-shadow: inset 0 -0.25em 0 rgb(0 0 0 / 20%);
   }
 
-  &--brain &__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.3em;
-    align-items: center;
-    padding: 0.9em 0.6em 0.7em;
+  &--cookie &__neck {
+    position: absolute;
+    top: 1.8em;
+    right: 2.8em;
+    left: 2.8em;
+    height: 0.8em;
+    background: rgb(220 236 240 / 75%);
+    border-right: 0.12em solid rgb(255 255 255 / 90%);
+    border-left: 0.12em solid rgb(255 255 255 / 90%);
+  }
+
+  &__jar {
+    position: absolute;
+    inset: 2.5em 0.4em 0;
     overflow: hidden;
+    background: rgb(220 236 240 / 62%);
+    border: 0.14em solid rgb(255 255 255 / 90%);
+    border-radius: 2.4em 2.4em 1.2em 1.2em;
+    box-shadow: inset 0.8em 0 0 rgb(255 255 255 / 35%);
+  }
+
+  &__cookie {
+    position: absolute;
+    width: 2.6em;
+    height: 2.6em;
+    border-radius: 50%;
+    box-shadow: inset -0.2em -0.2em 0 rgb(0 0 0 / 12%);
+  }
+
+  // Each cookie: left, bottom, color — straight from the design.
+  $cookies: (
+    1: (
+      0.4em,
+      0.3em,
+      #c98a4b,
+    ),
+    2: (
+      3em,
+      0.2em,
+      #b87a3e,
+    ),
+    3: (
+      5.6em,
+      0.4em,
+      #c98a4b,
+    ),
+    4: (
+      8.1em,
+      0.2em,
+      #d9a061,
+    ),
+    5: (
+      1.6em,
+      2.2em,
+      #e9b9be,
+    ),
+    6: (
+      4.3em,
+      2.4em,
+      #c98a4b,
+    ),
+    7: (
+      6.9em,
+      2.3em,
+      #7a4a2a,
+    ),
+    8: (
+      3em,
+      4.2em,
+      #d9a061,
+    ),
+  );
+
+  @each $n, $cookie in $cookies {
+    &__cookie--#{$n} {
+      bottom: list.nth($cookie, 2);
+      left: list.nth($cookie, 1);
+      background: list.nth($cookie, 3);
+    }
+  }
+
+  &--cookie &__tag {
+    position: absolute;
+    top: 2em;
+    right: 1.3em;
+    left: 1.3em;
+    display: flex;
+    flex-direction: column;
+    padding: 0.45em 0.2em 0.5em;
     background: #e9b9be;
     border-radius: 0.3em;
+    box-shadow: 0 0.1em 0 rgb(0 0 0 / 12%);
   }
 
-  &--brain &__label {
-    font-size: 0.62em;
-    letter-spacing: 0.1em;
+  &--cookie &__label {
+    font-size: 0.5em;
+    letter-spacing: 0.12em;
     color: #7a1f2b;
   }
 
-  &--brain &__name {
-    margin-top: 0.1em;
+  &--cookie &__name {
+    margin-top: 0.15em;
     font-family: var(--snack-font-script);
-    font-size: 2.3em;
-    line-height: 0.92;
-    color: #7a1f2b;
-    rotate: -4deg;
-  }
-
-  &--brain &__stripe {
-    align-self: stretch;
-    height: 1.1em;
-    margin: 0.4em -0.6em 0;
-    background: repeating-linear-gradient(
-      90deg,
-      #7a1f2b 0 0.6em,
-      #f4e8cf 0.6em 1.2em
-    );
-  }
-
-  &--brain &__art {
-    width: 3.4em;
-    margin-top: 0.3em;
-  }
-
-  &--brain &__footnote {
-    margin-top: auto;
-    font-size: 0.58em;
-    letter-spacing: 0.1em;
+    font-size: 1.55em;
+    line-height: 0.95;
     color: #7a1f2b;
   }
 
-  // ===== A2 · Jingle Jams — crimped-both-ends bag with a record =====
-  &--jingle &__body {
+  // ===== A2 · Warm Sips — vintage cocoa tin with a steaming mug =====
+  &__steam {
     position: absolute;
-    inset: 0;
+    top: 0.2em;
+    left: 3.5em;
+    width: 5em;
+  }
+
+  &--sips &__lid {
+    position: absolute;
+    top: 2.7em;
+    right: 0.6em;
+    left: 0.6em;
+    height: 1.4em;
+    background: #c9a55a;
+    border-radius: 0.3em;
+    box-shadow: inset 0 -0.3em 0 rgb(0 0 0 / 15%);
+  }
+
+  &--sips &__body {
+    position: absolute;
+    inset: 3.9em 0.9em 0;
     display: flex;
     flex-direction: column;
     gap: 0.35em;
     align-items: center;
-    padding: 1.4em 0.7em 1.2em;
+    padding: 0.7em 0.4em 0;
+    overflow: hidden;
     background: #bfd9e2;
-    clip-path: polygon(
-      0 0,
-      5% 3%,
-      10% 0,
-      15% 3%,
-      20% 0,
-      25% 3%,
-      30% 0,
-      35% 3%,
-      40% 0,
-      45% 3%,
-      50% 0,
-      55% 3%,
-      60% 0,
-      65% 3%,
-      70% 0,
-      75% 3%,
-      80% 0,
-      85% 3%,
-      90% 0,
-      95% 3%,
-      100% 0,
-      100% 100%,
-      95% 97%,
-      90% 100%,
-      85% 97%,
-      80% 100%,
-      75% 97%,
-      70% 100%,
-      65% 97%,
-      60% 100%,
-      55% 97%,
-      50% 100%,
-      45% 97%,
-      40% 100%,
-      35% 97%,
-      30% 100%,
-      25% 97%,
-      20% 100%,
-      15% 97%,
-      10% 100%,
-      5% 97%,
-      0 100%
-    );
+    border-radius: 0.2em 0.2em 0.5em 0.5em;
+    box-shadow:
+      inset 0.7em 0 0 rgb(255 255 255 / 25%),
+      inset -0.6em 0 0 rgb(0 0 0 / 8%);
   }
 
-  &__perforation {
-    position: absolute;
-    right: 0;
-    left: 0;
-    height: 1em;
-    background: repeating-linear-gradient(
-      90deg,
-      rgb(31 90 115 / 35%) 0 0.15em,
-      transparent 0.15em 0.5em
-    );
-  }
-
-  &__perforation--top {
-    top: 0;
-  }
-
-  &__perforation--bottom {
-    bottom: 0;
-  }
-
-  &--jingle &__label {
-    font-size: 0.62em;
+  &--sips &__label {
+    font-size: 0.55em;
     letter-spacing: 0.14em;
     color: #1f5a73;
   }
 
-  &--jingle &__art {
-    width: 4.6em;
-  }
-
-  &--jingle &__name {
+  &--sips &__name {
     font-family: var(--snack-font-display);
-    font-size: 1.7em;
+    font-size: 1.5em;
     line-height: 0.95;
-    color: #b23a33;
+    color: #a8322c;
   }
 
-  &__notes {
-    width: 3.2em;
+  &--sips &__art {
+    width: 3.8em;
   }
 
-  &--jingle &__footnote {
-    margin-top: auto;
-    font-size: 0.55em;
-    letter-spacing: 0.1em;
-    color: #1f5a73;
-  }
-
-  // ===== A3 · Snowed In — striped popcorn bucket with a ticket =====
-  &__puff {
-    position: absolute;
-    background: #f7efd9;
-    border-radius: 50%;
-    box-shadow: inset -0.25em -0.25em 0 #e3ce9c;
-  }
-
-  &__puff--1 {
-    top: 0.9em;
-    left: 1.4em;
-    width: 2.6em;
-    height: 2.4em;
-  }
-
-  &__puff--2 {
-    top: 0.1em;
-    left: 3.6em;
-    width: 2.8em;
-    height: 2.6em;
-  }
-
-  &__puff--3 {
-    top: 0.6em;
-    left: 5.9em;
-    width: 2.5em;
-    height: 2.3em;
-  }
-
-  &__puff--4 {
-    top: 1em;
-    left: 7.9em;
-    width: 2.5em;
-    height: 2.2em;
-  }
-
-  &__bucket {
-    position: absolute;
-    inset: 2.6em 0 0;
+  &--sips &__stripe {
+    align-self: stretch;
+    height: 1em;
+    margin: auto -0.4em 0;
     background: repeating-linear-gradient(
-      90deg,
-      #b23a33 0 1.5em,
-      #f4e8cf 1.5em 3em
+      -45deg,
+      #a8322c 0 0.4em,
+      #f4e8cf 0.4em 0.8em
     );
-    clip-path: polygon(0 0, 100% 0, 89% 100%, 11% 100%);
   }
 
-  &__rim {
+  // ===== A3 · Comfort Bites — takeout box with chopsticks =====
+  &__chopstick {
     position: absolute;
-    top: 2.4em;
-    right: -0.15em;
-    left: -0.15em;
-    height: 0.7em;
-    background: #f4e8cf;
+    width: 0.35em;
+    height: 6em;
     border-radius: 0.2em;
-    box-shadow: 0 0.15em 0 rgb(0 0 0 / 18%);
   }
 
-  &__ticket {
+  &__chopstick--back {
+    top: 0.2em;
+    right: 2.2em;
+    background: #b07a3c;
+    rotate: 16deg;
+  }
+
+  &__chopstick--front {
+    top: 0.5em;
+    right: 3em;
+    background: #c08a4c;
+    rotate: 10deg;
+  }
+
+  &__handle {
     position: absolute;
-    top: 4.9em;
+    top: 0.6em;
+    left: 1.6em;
+    width: 7em;
+  }
+
+  &--comfort &__flap {
+    position: absolute;
+    top: 2.6em;
+    width: 5.8em;
+    height: 1.8em;
+    background: #8e2a25;
+  }
+
+  &--comfort &__flap--left {
+    left: 0.2em;
+    clip-path: polygon(0 100%, 14% 0, 100% 40%, 100% 100%);
+  }
+
+  &--comfort &__flap--right {
+    right: 0.2em;
+    clip-path: polygon(0 40%, 86% 0, 100% 100%, 0 100%);
+  }
+
+  &__box {
+    position: absolute;
+    inset: 4.2em 0 0;
+    background: #a8322c;
+    background-image: radial-gradient(
+      circle,
+      rgb(244 232 207 / 22%) 0.14em,
+      transparent 0.16em
+    );
+    background-size: 0.9em 0.9em;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  }
+
+  &--comfort &__tag {
+    position: absolute;
+    top: 5.6em;
     right: 1.7em;
     left: 1.7em;
     display: flex;
     flex-direction: column;
-    gap: 0.3em;
+    gap: 0.15em;
     align-items: center;
-    padding: 0.55em 0.25em 0.6em;
+    padding: 0.5em 0.2em 0.55em;
     background: #f4e8cf;
-    border: 0.15em solid #2f4a3a;
-    border-radius: 0.3em;
+    border-radius: 0.4em;
+    box-shadow: 0 0 0 0.14em #2f4a3a;
   }
 
-  &--snowed &__label {
-    font-size: 0.55em;
+  &--comfort &__label {
+    font-size: 0.48em;
     letter-spacing: 0.14em;
-    color: #2f4a3a;
+    color: #a8322c;
   }
 
-  &--snowed &__name {
+  &--comfort &__name {
     font-family: var(--snack-font-display);
-    font-size: 1.4em;
-    line-height: 0.95;
+    font-size: 1.2em;
+    line-height: 1;
     color: #2f4a3a;
   }
 
-  &__filmstrip {
-    align-self: stretch;
-    height: 0.7em;
-    background: #2f4a3a
-      repeating-linear-gradient(
-        90deg,
-        transparent 0 0.35em,
-        #f4e8cf 0.35em 0.65em
-      )
-      0 0.2em / auto 0.3em repeat-x;
+  &--comfort &__name-sub {
+    font-family: var(--snack-font-script);
+    font-size: 1.5em;
+    line-height: 1;
+    color: #a8322c;
   }
 
-  &--snowed &__footnote {
-    font-size: 0.5em;
-    letter-spacing: 0.12em;
+  &--comfort &__footnote {
+    font-size: 0.44em;
+    letter-spacing: 0.1em;
     color: #2f4a3a;
   }
 
-  // ===== B1 · Nostalgia Bites — biscuit tin with an oval plate =====
-  &--nostalgia &__body {
+  // ===== B1 · Around the Table — gilt biscuit box with three plates =====
+  &--table &__body {
     position: absolute;
     inset: 0;
     padding: 0.5em;
@@ -353,8 +351,8 @@
     border-radius: 0.35em;
   }
 
-  &--nostalgia &__label {
-    font-size: 0.55em;
+  &--table &__label {
+    font-size: 0.52em;
     letter-spacing: 0.14em;
     color: #e5cc8e;
   }
@@ -374,232 +372,230 @@
       0 0 0 0.34em #c9a55a;
   }
 
-  &--nostalgia &__name {
+  &--table &__name {
     font-family: var(--snack-font-script);
-    font-size: 1.35em;
+    font-size: 1.1em;
     line-height: 1;
     color: #7a1f2b;
   }
 
-  &--nostalgia &__name-sub {
+  &--table &__name-sub {
     margin-top: 0.15em;
     font-family: var(--snack-font-display);
-    font-size: 1em;
+    font-size: 1.1em;
     letter-spacing: 0.12em;
     color: #2f4a3a;
   }
 
   &__plate-note {
     margin-top: 0.3em;
-    font-size: 0.48em;
+    font-size: 0.46em;
     letter-spacing: 0.1em;
     color: #2f4a3a;
   }
 
-  &--nostalgia &__art {
+  &--table &__art {
     width: 7.4em;
     margin-top: 0.2em;
   }
 
-  &--nostalgia &__footnote {
+  &--table &__footnote {
     margin-top: auto;
     font-size: 0.5em;
     letter-spacing: 0.1em;
     color: #e5cc8e;
   }
 
-  // ===== B2 · Web Wonders — gumball machine with a cursor =====
-  &--web &__body {
+  // ===== B2 · Festive Fizz — foil-topped bottle with bubbles =====
+  &__bubble {
     position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4em;
-    align-items: center;
-    padding: 1.1em 0.6em 0;
-    overflow: hidden;
-    background: #e9b9be;
-    border-radius: 2.4em 2.4em 0.6em 0.6em;
-  }
-
-  &--web &__label {
-    font-size: 0.58em;
-    letter-spacing: 0.12em;
-    color: #8e2f52;
-  }
-
-  &__window {
-    position: relative;
-    flex-shrink: 0;
-    width: 7.6em;
-    height: 5.4em;
-    overflow: hidden;
-    background: #fbf7f0;
-    border: 0.25em solid #fff;
-    border-radius: 50%;
-    box-shadow: inset 0 0.25em 0.4em rgb(0 0 0 / 15%);
-  }
-
-  &__gumball {
-    position: absolute;
+    border: 0.12em solid #9fc3cf;
     border-radius: 50%;
   }
 
-  &__gumball--1 {
-    top: 1.6em;
-    left: 0.6em;
-    width: 1.5em;
-    height: 1.5em;
-    background: #b23a33;
+  &__bubble--1 {
+    top: 1em;
+    right: 1.4em;
+    width: 0.7em;
+    height: 0.7em;
   }
 
-  &__gumball--2 {
-    top: 0.4em;
-    left: 2em;
-    width: 1.4em;
-    height: 1.4em;
-    background: #7aa7b8;
-  }
-
-  &__gumball--3 {
+  &__bubble--2 {
     top: 2.6em;
-    left: 2.4em;
-    width: 1.6em;
-    height: 1.6em;
+    right: 2.3em;
+    width: 0.45em;
+    height: 0.45em;
+  }
+
+  &__bubble--3 {
+    top: 1.8em;
+    left: 2em;
+    width: 0.55em;
+    height: 0.55em;
+  }
+
+  &__foil {
+    position: absolute;
+    top: 0;
+    right: 4.4em;
+    left: 4.4em;
+    height: 3.2em;
+    background: #c9a55a
+      repeating-linear-gradient(
+        90deg,
+        rgb(255 255 255 / 30%) 0 0.15em,
+        transparent 0.15em 0.5em
+      );
+    border-radius: 0.5em 0.5em 0.1em 0.1em;
+  }
+
+  &--fizz &__neck {
+    position: absolute;
+    top: 3em;
+    right: 4.6em;
+    left: 4.6em;
+    height: 2.6em;
     background: #2f4a3a;
   }
 
-  &__gumball--4 {
-    top: 1em;
-    left: 3.8em;
-    width: 1.5em;
-    height: 1.5em;
-    background: #c9a55a;
-  }
-
-  &__gumball--5 {
-    top: 2.7em;
+  &__band {
+    position: absolute;
+    top: 3.8em;
+    right: 4.6em;
     left: 4.6em;
-    width: 1.4em;
-    height: 1.4em;
-    background: #8e2f52;
-  }
-
-  &__gumball--6 {
-    top: 0.9em;
-    left: 5.4em;
-    width: 1.3em;
-    height: 1.3em;
-    background: #bfd9e2;
-  }
-
-  &__gumball--7 {
-    top: 3.3em;
-    left: 1em;
-    width: 1.3em;
-    height: 1.3em;
+    height: 0.6em;
     background: #e9b9be;
   }
 
-  &__cursor {
+  &__bottle {
     position: absolute;
-    right: 0.9em;
-    bottom: 0.3em;
-    width: 1.2em;
+    inset: 5em 1.4em 0;
+    background: #2f4a3a;
+    border-radius: 3em 3em 0.8em 0.8em;
+    box-shadow:
+      inset 0.7em 0 0 rgb(255 255 255 / 12%),
+      inset -0.5em 0 0 rgb(0 0 0 / 15%);
   }
 
-  &--web &__name {
-    font-family: var(--snack-font-display);
-    font-size: 1.45em;
-    line-height: 0.95;
-    color: #2f4a3a;
-  }
-
-  &__checker {
-    align-self: stretch;
-    height: 1.1em;
-    margin: auto -0.6em 0;
-    background: repeating-conic-gradient(#8e2f52 0 25%, #f4e8cf 0 50%) 0 0 /
-      0.55em 0.55em;
-  }
-
-  // ===== B3 · Mystery Mix — paper bag with a bow and a starburst =====
-  &--mystery &__crimp {
+  &--fizz &__tag {
     position: absolute;
-    top: 0;
-    right: 0.4em;
-    left: 0.4em;
-    height: 2.5em;
-    background: #d4b882;
-    clip-path: polygon(
-      0 100%,
-      0 30%,
-      8% 0,
-      16% 30%,
-      24% 0,
-      32% 30%,
-      40% 0,
-      48% 30%,
-      56% 0,
-      64% 30%,
-      72% 0,
-      80% 30%,
-      88% 0,
-      96% 30%,
-      100% 15%,
-      100% 100%
-    );
-  }
-
-  &--mystery &__body {
-    position: absolute;
-    inset: 2.1em 0 0;
+    top: 8.2em;
+    right: 2em;
+    left: 2em;
     display: flex;
     flex-direction: column;
-    gap: 0.2em;
+    gap: 0.15em;
     align-items: center;
-    padding: 1.3em 0.5em 0.7em;
-    background: #e6cf9f;
-    border-radius: 0.3em 0.3em 0.5em 0.5em;
-    box-shadow:
-      inset 0.5em 0 0 rgb(0 0 0 / 6%),
-      inset -0.5em 0 0 rgb(255 255 255 / 14%);
+    padding: 0.45em 0.2em 0.55em;
+    background: #e9b9be;
+    border-radius: 0.3em;
+    box-shadow: 0 0 0 0.12em #c9a55a;
   }
 
-  &--mystery &__art {
-    width: 5.6em;
+  &--fizz &__label {
+    font-size: 0.46em;
+    letter-spacing: 0.14em;
+    color: #7a1f2b;
   }
 
-  &--mystery &__name {
-    font-family: var(--snack-font-display);
-    font-size: 1.25em;
+  &--fizz &__name {
+    font-family: var(--snack-font-script);
+    font-size: 1.3em;
     line-height: 1;
     color: #7a1f2b;
   }
 
-  &--mystery &__name-sub {
-    font-family: var(--snack-font-script);
-    font-size: 1.6em;
+  &--fizz &__name-sub {
+    font-family: var(--snack-font-display);
+    font-size: 1.05em;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    color: #2f4a3a;
+  }
+
+  &--fizz &__footnote {
+    font-size: 0.42em;
+    letter-spacing: 0.1em;
+    color: #7a1f2b;
+  }
+
+  // ===== B3 · Kitchen Curiosities — seed-packet envelope, whisk and egg =====
+  &--curio &__body {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #f4e8cf;
+    border-radius: 0.3em;
+    box-shadow: inset 0 0 0 0.14em #2f4a3a;
+  }
+
+  &--curio &__flap {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 2.2em;
+    background: #e3d0a8;
+    clip-path: polygon(0 0, 100% 0, 100% 30%, 50% 100%, 0 30%);
+  }
+
+  &__window {
+    position: absolute;
+    top: 2.6em;
+    right: 0.9em;
+    left: 0.9em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 6.2em;
+    background: #bfd9e2;
+    border-radius: 0.2em;
+    box-shadow: inset 0 0 0 0.12em #2f4a3a;
+  }
+
+  &--curio &__art {
+    width: 6.6em;
+  }
+
+  &__title {
+    position: absolute;
+    top: 9.4em;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1em;
+    align-items: center;
+  }
+
+  &--curio &__name {
+    font-family: var(--snack-font-display);
+    font-size: 0.95em;
     line-height: 1;
     color: #2f4a3a;
-    rotate: -5deg;
   }
 
-  &__stamp {
-    margin-top: auto;
-    padding: 0.2em 0.4em;
-    font-size: 0.5em;
+  &--curio &__name-sub {
+    font-family: var(--snack-font-script);
+    font-size: 1.3em;
+    line-height: 1.05;
+    color: #a8322c;
+  }
+
+  &--curio &__label {
+    margin-top: 0.3em;
+    font-size: 0.44em;
     letter-spacing: 0.12em;
-    color: #7a1f2b;
-    border: 0.12em solid #7a1f2b;
-    rotate: -2deg;
+    color: #2f4a3a;
   }
 
-  &__bow {
+  &--curio &__footnote {
     position: absolute;
-    top: 1.5em;
-    left: 50%;
-    width: 4em;
-    margin-left: -2em;
+    right: 0;
+    bottom: 0.7em;
+    left: 0;
+    font-size: 0.42em;
+    letter-spacing: 0.12em;
+    color: #6b5b50;
   }
 }

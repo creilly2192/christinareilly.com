@@ -29,7 +29,7 @@ type Props = {
 
 const {
   title = "Internet Snacks — Holiday Edition",
-  description = "A vending machine of little treats from the internet: a story, an album, a film and more, just in time for the holidays.",
+  description = "A vending machine of little edible treats from the internet: cookies, warm drinks, festive fizz and more, just in time for the holidays.",
 } = Astro.props as Props;
 
 // Link previews: absolute URLs built from `site` in astro.config.mjs, like
@@ -38,7 +38,7 @@ const {
 // packs and string of lights. If any of those change, re-shoot it.
 const ogImage = new URL("/internet-snacks/og.png", Astro.site).href;
 const ogImageAlt =
-  "Internet Snacks: little treats from the internet, just in time for the holidays — six illustrated snack packages, from Brain Candy to Mystery Mix.";
+  "Internet Snacks: little edible treats from the internet, just in time for the holidays — six illustrated snack packages, from Cookie Jar to Kitchen Curiosities.";
 ---
 
 <!doctype html>

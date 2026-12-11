@@ -151,7 +151,12 @@
     line-height: 1.08;
 
     // Focus lands here (from script) after unwrapping. Mouse/touch users get
-    // no ring; keyboard users keep the page's focus ring.
+    // no ring; keyboard users keep the page's focus ring, with extra offset:
+    // the page's 3px sat tight against the 30px serif.
+    &:focus-visible {
+      outline-offset: 6px;
+    }
+
     &:focus:not(:focus-visible) {
       outline: none;
     }
@@ -172,30 +177,15 @@
     color: #3a2c26;
   }
 
-  // ===== Perforation: dashed line with two punched notches =====
+  // ===== Perforation: dashed tear line =====
+  // (The design also punched two round notches at its ends. Removed: they
+  // were solid wallpaper-colored circles, which didn't match the patterned
+  // wallpaper behind the coupon.)
   &__perforation {
     position: relative;
     height: 0;
     margin: 0 16px;
     border-top: 2px dashed rgb(42 26 23 / 25%);
-  }
-
-  // The notches are "holes", so they match the page behind the coupon.
-  &__notch {
-    position: absolute;
-    top: -11px;
-    width: 20px;
-    height: 20px;
-    background: var(--snack-color-wallpaper);
-    border-radius: 50%;
-  }
-
-  &__notch--left {
-    left: -26px;
-  }
-
-  &__notch--right {
-    right: -26px;
   }
 
   // ===== Footer =====

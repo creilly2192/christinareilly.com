@@ -118,6 +118,19 @@ $narrow: 40rem;
     @include visually-hidden;
   }
 
+  // With JS only one coupon shows at a time. The script hides the others
+  // (and the other categories) with `hidden`, but their empty <li>s and
+  // sections still take the list's gap and the category spacing above, which
+  // pushed the shown coupon down 24px per item before it. No spacing needed
+  // when there's only ever one visible.
+  &--js &__list {
+    gap: 0;
+  }
+
+  &--js &__category + &__category {
+    margin-top: 0;
+  }
+
   @media (width < $narrow) {
     &--js {
       min-height: 0;

@@ -9,12 +9,12 @@
 
 // The six wrapper designs. SnackPack renders one per kind.
 export type SnackKind =
-  | "brain"
-  | "jingle"
-  | "snowed"
-  | "nostalgia"
-  | "web"
-  | "mystery";
+  | "cookie"
+  | "sips"
+  | "comfort"
+  | "table"
+  | "fizz"
+  | "curio";
 
 // One prize: what the coupon shows once a pack is unwrapped.
 export type SnackItem = {
@@ -31,132 +31,397 @@ export type SnackItem = {
 export type SnackCategory = {
   code: "A1" | "A2" | "A3" | "B1" | "B2" | "B3";
   kind: SnackKind;
-  shelf: string; // category name, e.g. "Brain Candy"
+  shelf: string; // category name, e.g. "Cookie Jar"
   color: string; // coupon header, badge, CTA background
   tint: string; // coupon art panel background
   items: SnackItem[];
 };
 
-// TODO(Christina): real URLs and more items per category. Each pool holds
-// just the design's sample item for now, with `href: "#"` as a placeholder.
+// Culinary holiday edition, stocked 2026-12-11. NYT Cooking's written
+// recipes may be paywalled for some visitors; "Contains alcohol" is noted in
+// the description where it applies.
 export const snackCategories: SnackCategory[] = [
   {
     code: "A1",
-    kind: "brain",
-    shelf: "Brain Candy",
+    kind: "cookie",
+    shelf: "Cookie Jar",
     color: "#7A1F2B",
     tint: "#E9B9BE",
     items: [
       {
-        medium: "Short story",
-        badge: "Read",
-        badgeSub: "20 MIN",
-        title: "A Christmas Memory",
-        by: "Truman Capote · 1956",
+        medium: "Recipe · NYT",
+        badge: "Bake",
+        badgeSub: "COOKIES",
+        title: "Pistachio Snowballs",
+        by: "NYT Cooking",
         description:
-          "A boy and his elderly cousin bake fruitcakes for people they barely know. Twenty minutes of reading, and the best kind of quiet ache.",
-        cta: "Read it",
-        href: "#",
+          "Little pistachio treats dusted in powdered sugar, just right for a winter cookie tin. NYT Cooking subscription may be required.",
+        cta: "View NYT recipe",
+        href: "https://cooking.nytimes.com/recipes/795627659-pistachio-snowballs",
+      },
+      {
+        medium: "Recipe video",
+        badge: "Bake",
+        badgeSub: "COOKIES",
+        title: "Peppermint Pinwheels",
+        by: "Dan Pelosi · NYT Cooking",
+        description:
+          "Hypnotic candy-cane spirals for your holiday cookie tin. A cheerful slice-and-bake project that looks almost too pretty to eat.",
+        cta: "Watch recipe",
+        href: "https://www.youtube.com/watch?v=6v5JGP4jcDQ",
+      },
+      {
+        medium: "Recipe video",
+        badge: "Bake",
+        badgeSub: "COOKIES",
+        title: "Midnight Snack Cookie",
+        by: "Samin Nosrat",
+        description:
+          "A cookie for the quiet hours after everyone has gone home, when the kitchen is yours and something sweet sounds just right.",
+        cta: "Watch recipe",
+        href: "https://www.youtube.com/watch?v=qqBWZdZFAjI",
+      },
+      {
+        medium: "Recipe",
+        badge: "Bake",
+        badgeSub: "COOKIES",
+        title: "Melomakarona",
+        by: "My Greek Dish · Greece",
+        description:
+          "Greek Christmas cookies soaked in fragrant honey syrup and finished with walnuts. Make a batch and discover a new holiday tradition.",
+        cta: "Get recipe",
+        href: "https://www.mygreekdish.com/recipe/melomakarona-greek-christmas-honey-cookies/",
+      },
+      {
+        medium: "Recipe video",
+        badge: "Bake",
+        badgeSub: "COOKIES",
+        title: "Mortadella Cookies",
+        by: "Claire Saffitz · NYT Cooking",
+        description:
+          "A wonderfully eccentric sweet treat disguised as a slice of mortadella. A little edible optical illusion for your next cookie swap.",
+        cta: "Watch recipe",
+        href: "https://www.youtube.com/watch?v=PGO3Jm7CV4A",
       },
     ],
   },
   {
     code: "A2",
-    kind: "jingle",
-    shelf: "Jingle Jams",
+    kind: "sips",
+    shelf: "Warm Sips",
     color: "#1F5A73",
     tint: "#BFD9E2",
     items: [
       {
-        medium: "Album",
-        badge: "LP",
-        badgeSub: "1965",
-        title: "A Charlie Brown Christmas",
-        by: "Vince Guaraldi Trio · 1965",
+        medium: "Drink recipe",
+        badge: "Sip",
+        badgeSub: "HOT DRINK",
+        title: "A Pirate's Hot Chocolate",
+        by: "Marissa Nicosia · Folger Shakespeare Library",
         description:
-          "Unhurried piano jazz that somehow sounds exactly like snow. Put it on while you wrap.",
-        cta: "Listen",
-        href: "#",
+          "Travel back to a seventeenth-century kitchen with a hot chocolate recipe that comes with an unexpected pirate connection.",
+        cta: "Get recipe",
+        href: "https://www.folger.edu/blogs/shakespeare-and-beyond/the-american-nectar-william-hughess-hot-chocolate/",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Sip",
+        badgeSub: "HOT DRINK",
+        title: "Champurrado",
+        by: "Pati Jinich · Mexico",
+        description:
+          "Mexican chocolate thickened with masa makes an especially comforting cup. Something substantial to sip on a chilly morning.",
+        cta: "Get recipe",
+        href: "https://patijinich.com/mexican-chocolate-and-masa-drink/",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Sip",
+        badgeSub: "HOT DRINK",
+        title: "Ponche Navideño",
+        by: "Mely Martínez · México in My Kitchen",
+        description:
+          "A Mexican Christmas fruit punch simmered with cinnamon and seasonal fruit. Let the whole kitchen smell like the holidays.",
+        cta: "Get recipe",
+        href: "https://www.mexicoinmykitchen.com/christmas-punch-recipe/",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Sip",
+        badgeSub: "HOT DRINK",
+        title: "Sahlab",
+        by: "Amira's Pantry · Egypt / Middle East",
+        description:
+          "Somewhere between a warm drink and a creamy pudding, this milky winter treat is a lovely departure from the usual hot chocolate.",
+        cta: "Get recipe",
+        href: "https://amiraspantry.com/sahlab-drink/",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Sip",
+        badgeSub: "HOT DRINK",
+        title: "Yuzu Cha",
+        by: "Just One Cookbook · Japan",
+        description:
+          "Capture the fragrance of winter citrus in a sweet yuzu preserve, then stir a spoonful into hot water whenever you need warming up.",
+        cta: "Get recipe",
+        href: "https://www.justonecookbook.com/yuzu-cha/",
       },
     ],
   },
   {
     code: "A3",
-    kind: "snowed",
-    shelf: "Snowed In",
+    kind: "comfort",
+    shelf: "Comfort Bites",
     color: "#A8322C",
     tint: "#F4D9C8",
     items: [
       {
-        medium: "Short film",
-        badge: "26",
-        badgeSub: "MINUTES",
-        title: "The Snowman",
-        by: "Dianne Jackson · 1982",
+        medium: "Recipe video",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Hasselback Potato Gratin",
+        by: "J. Kenji López-Alt · NYT Cooking",
         description:
-          "Twenty-six wordless, hand-drawn minutes adapted from Raymond Briggs. Best watched with the lights off.",
-        cta: "Watch",
-        href: "#",
+          "Crispy potato edges meet the creamy interior of a gratin. An especially satisfying dish to pull from the oven on a cold evening.",
+        cta: "Watch recipe",
+        href: "https://www.youtube.com/watch?v=nZKWmo9wH3s",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Nigerian Meat Pie",
+        by: "Chef Lola's Kitchen · Nigeria",
+        description:
+          "Golden, flaky handheld pastries with a savory meat filling. Make a batch for sharing or keep a few for your own afternoon snack.",
+        cta: "Get recipe",
+        href: "https://cheflolaskitchen.com/west-african-meat-pie/",
+      },
+      {
+        medium: "Recipe video",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Khachapuri",
+        by: "Anna Olson · Georgian recipe",
+        description:
+          "An afternoon baking project dedicated to the pleasures of Georgian cheese bread. The culinary equivalent of a warm blanket.",
+        cta: "Watch recipe",
+        href: "https://www.youtube.com/watch?v=1sUFU204BOA",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Uszka",
+        by: "Polonist · Poland",
+        description:
+          "Tiny handmade dumplings traditionally served with beet soup on Christmas Eve. A lovely invitation to try Polish holiday cooking.",
+        cta: "Get recipe",
+        href: "https://www.polonist.com/uszka-dumplings/",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Savory Hotteok",
+        by: "Maangchi · South Korea",
+        description:
+          "Golden street-food pancakes stuffed with vegetables and noodles. Bring a little of the Korean street-food experience into your own kitchen.",
+        cta: "Get recipe",
+        href: "https://www.maangchi.com/recipe/yachae-hotteok",
       },
     ],
   },
   {
     code: "B1",
-    kind: "nostalgia",
-    shelf: "Nostalgia Bites",
+    kind: "table",
+    shelf: "Around the Table",
     color: "#2F4A3A",
     tint: "#E5CC8E",
     items: [
       {
-        medium: "Archive",
-        badge: "Wish",
-        badgeSub: "CATALOGUES",
-        title: "The Sears Wish Book",
-        by: "Sears, Roebuck & Co. · from 1933",
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "TRADITION",
+        title: "Lussekatter",
+        by: "Linda Lomelino · Call Me Cupcake · Sweden",
         description:
-          "Decades of holiday toy catalogues, scanned page by page. An hour of time travel down the toy aisle.",
-        cta: "Browse",
-        href: "#",
+          "Golden S-shaped saffron buns baked for Saint Lucia celebrations during the darkest days of December. A little sunshine from the oven.",
+        cta: "Get recipe",
+        href: "https://www.callmecupcake.se/2015/12/lussekatter-buttermilk-saffron-buns.html",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "TRADITION",
+        title: "Royal Bibingka",
+        by: "Kawaling Pinoy · Philippines",
+        description:
+          "A festive rice cake from Vigan with a wonderfully chewy texture. Discover a different sort of holiday baking through this Filipino favorite.",
+        cta: "Get recipe",
+        href: "https://www.kawalingpinoy.com/royal-bibingka/",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "TRADITION",
+        title: "Pan de Jamón",
+        by: "Laylita's Recipes · Venezuela",
+        description:
+          "Soft Christmas bread rolled around ham, sweet raisins and briny olives. Slice it open to reveal a little Venezuelan holiday tradition.",
+        cta: "Get recipe",
+        href: "https://www.laylita.com/recipes/pan-de-jamon-venezuelan-bread-ham/",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "TRADITION",
+        title: "Rabanada",
+        by: "Olivia's Cuisine · Brazil",
+        description:
+          "Brazilian holiday French toast, and a delicious reason to save yesterday's bread. A particularly good discovery for a slow December breakfast.",
+        cta: "Get recipe",
+        href: "https://www.oliviascuisine.com/rabanada-brazilian-french-toast/",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "TRADITION",
+        title: "Black Sesame Tang Yuan",
+        by: "Elaine · China Sichuan Food",
+        description:
+          "Soft glutinous rice dumplings with a fragrant black sesame filling. A sweet way to explore Chinese winter solstice traditions.",
+        cta: "Get recipe",
+        href: "https://www.chinasichuanfood.com/tang-yuan-recipe-black-sesame-filling/",
       },
     ],
   },
   {
     code: "B2",
-    kind: "web",
-    shelf: "Web Wonders",
+    kind: "fizz",
+    shelf: "Festive Fizz",
     color: "#9A3A5C",
     tint: "#E9B9BE",
     items: [
       {
-        medium: "Website",
-        badge: "Visit",
-        badgeSub: "WEBSITE",
-        title: "Window Swap",
-        by: "Sonali Ranjit & Vaishnav Balasubramaniam",
+        medium: "Drink recipe",
+        badge: "Mix",
+        badgeSub: "DRINK",
+        title: "Coquito",
+        by: "Library of Congress · Puerto Rico",
         description:
-          "Look out of a stranger's window somewhere in the world, ten quiet minutes at a time.",
-        cta: "Explore",
-        href: "#",
+          "A creamy coconut Christmas drink shared through a community foodways project. Discover a Puerto Rican holiday tradition. Contains alcohol.",
+        cta: "Get recipe",
+        href: "https://blogs.loc.gov/ofthepeople/2022/09/community-collections-grants-recipients-foodways-in-chicago-with-jorge-flix/",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Mix",
+        badgeSub: "DRINK",
+        title: "Jamaican Sorrel",
+        by: "Jamaica Travel and Culture",
+        description:
+          "Ruby-red hibiscus and fragrant spices make this Jamaican festive drink a bright, tart addition to a holiday table.",
+        cta: "Get recipe",
+        href: "https://jamaicatravelandculture.com/food_and_drink/sorrel_drink.htm",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Mix",
+        badgeSub: "DRINK",
+        title: "Sujeonggwa",
+        by: "Maangchi · South Korea",
+        description:
+          "A chilled cinnamon and ginger dessert punch with dried persimmons. A lovely alcohol-free alternative to the usual festive drinks.",
+        cta: "Get recipe",
+        href: "https://www.maangchi.com/recipe/sujeonggwa",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Mix",
+        badgeSub: "DRINK",
+        title: "Cranberry-Rosemary Spritz",
+        by: "Yankee · New England",
+        description:
+          "A jewel-colored cranberry, ginger and rosemary drink for a celebratory glass. A little sparkle for the holiday table.",
+        cta: "Get recipe",
+        href: "https://newengland.com/food/beverages/cranberry-rosemary-spritz/",
+      },
+      {
+        medium: "Drink recipe",
+        badge: "Mix",
+        badgeSub: "DRINK",
+        title: "Colony Records",
+        by: "Allen Katz · Liquor.com",
+        description:
+          "Cranberry syrup, grapefruit and aged rum make a sophisticated seasonal cocktail with a rather good name. Contains alcohol.",
+        cta: "Get recipe",
+        href: "https://www.liquor.com/recipes/colony-records/",
       },
     ],
   },
   {
     code: "B3",
-    kind: "mystery",
-    shelf: "Mystery Mix",
+    kind: "curio",
+    shelf: "Kitchen Curiosities",
     color: "#6E5219",
     tint: "#E6CF9F",
     items: [
       {
-        medium: "Surprise",
-        badge: "?!",
-        badgeSub: "SURPRISE",
-        title: "Radio Garden",
-        by: "An interactive globe of live radio",
+        medium: "Recipe",
+        badge: "Make",
+        badgeSub: "CURIOUS",
+        title: "Woodstreet Cake",
+        by: "Folger Shakespeare Library",
         description:
-          "Spin a little green globe and listen to whichever live station your cursor lands on. Tonight: somewhere snowing.",
-        cta: "Tune in",
-        href: "#",
+          "A spiced holiday cake with a history reaching back centuries. A little culinary time travel for your next baking afternoon.",
+        cta: "Get recipe",
+        href: "https://www.folger.edu/blogs/shakespeare-and-beyond/the-woodstreet-cake-a-spiced-holiday-cake-with-a-spicy-history/",
+      },
+      {
+        medium: "Recipe video",
+        badge: "Make",
+        badgeSub: "CURIOUS",
+        title: "Bûche de Noël Cookies",
+        by: "Claire Saffitz · NYT Cooking",
+        description:
+          "The elaborate French Yule log reimagined as a little cookie. A playful miniature baking project for the festive season.",
+        cta: "Watch recipe",
+        href: "https://www.youtube.com/watch?v=-9TyWxKekIY",
+      },
+      {
+        medium: "Recipe",
+        badge: "Make",
+        badgeSub: "CURIOUS",
+        title: "Sweet Hotteok",
+        by: "Maangchi · South Korea",
+        description:
+          "Golden Korean winter street pancakes with a molten center of brown sugar, cinnamon and walnuts. Best enjoyed while still warm.",
+        cta: "Get recipe",
+        href: "https://www.maangchi.com/recipe/hotteok",
+      },
+      {
+        medium: "Recipe",
+        badge: "Make",
+        badgeSub: "CURIOUS",
+        title: "Japanese Strawberry Shortcake",
+        by: "Just One Cookbook · Japan",
+        description:
+          "Airy sponge, whipped cream and fresh strawberries make up Japan's distinctive Christmas cake. A beautiful alternative to the usual spiced desserts.",
+        cta: "Get recipe",
+        href: "https://www.justonecookbook.com/japanese-strawberry-shortcake/",
+      },
+      {
+        medium: "Recipe",
+        badge: "Make",
+        badgeSub: "CURIOUS",
+        title: "Saffron Layer Cake",
+        by: "Linda Lomelino · Call Me Cupcake",
+        description:
+          "A golden saffron cake with cream cheese frosting, inspired by Swedish December baking. A little burst of color in the middle of winter.",
+        cta: "Get recipe",
+        href: "https://www.callmecupcake.se/2025/11/easy-saffron-layer-cake.html",
       },
     ],
   },
