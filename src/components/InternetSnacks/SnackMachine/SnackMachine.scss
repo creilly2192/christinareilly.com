@@ -676,6 +676,10 @@ $tray: #0e1411;
     }
 
     &__take {
+      // Centered, but never closer to the left than this: on the
+      // narrowest phones a centered pack covered the end of the
+      // "TAP TO UNWRAP" hint, so it slides right to clear it.
+      left: max(50%, 180px);
       width: 95px;
       margin-left: -47.5px;
       font-size: 5.2px;
