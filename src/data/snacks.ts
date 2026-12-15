@@ -411,15 +411,15 @@ export const snackCategories: SnackCategory[] = [
         href: "https://www.bonappetit.com/recipe/sparkling-tangawizi",
       },
       {
-        medium: "Drink recipe",
+        medium: "Drink recipe · NYT",
         badge: "Mix",
         badgeSub: "DRINK",
         title: "Coquito",
-        by: "Library of Congress · Puerto Rico",
+        by: "Daniela Galarza · NYT Cooking · Puerto Rico",
         description:
-          "A creamy coconut Christmas drink shared through a community foodways project. Discover a Puerto Rican holiday tradition. Contains alcohol.",
-        cta: "Get recipe",
-        href: "https://blogs.loc.gov/ofthepeople/2022/09/community-collections-grants-recipients-foodways-in-chicago-with-jorge-flix/",
+          "A creamy coconut Christmas drink and a much-loved Puerto Rican holiday tradition. Contains alcohol.",
+        cta: "Open gift recipe",
+        href: "https://cooking.nytimes.com/recipes/1020695-coquito?unlocked_article_code=1.YFE.1bpJ.mZVWA7zQuAwO&smid=share-url",
       },
       {
         medium: "Drink recipe",

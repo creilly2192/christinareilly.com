@@ -557,17 +557,6 @@
     box-shadow: 0 20px 34px -16px rgb(42 26 23 / 45%);
   }
 
-  &--fizz &__ring {
-    position: absolute;
-    top: 60px;
-    right: -18px;
-    width: 120px;
-    height: 120px;
-    pointer-events: none;
-    border: 6px solid rgb(122 31 43 / 12%);
-    border-radius: 50%;
-  }
-
   &--fizz &__frame {
     position: relative;
     padding: 26px 22px 20px;
