@@ -43,9 +43,10 @@ export type SnackCategory = {
   items: SnackItem[];
 };
 
-// Culinary holiday edition, stocked 2026-12-11. NYT Cooking's written
-// recipes may be paywalled for some visitors; "Contains alcohol" is noted in
-// the description where it applies.
+// Culinary holiday edition, restocked 2026-12-14 (39 items). NYT Cooking
+// recipes use gift links (`unlocked_article_code`) so they open without a
+// subscription; gift links can expire. "Contains alcohol" is noted in the
+// description where it applies.
 export const snackCategories: SnackCategory[] = [
   {
     code: "A1",
@@ -58,12 +59,45 @@ export const snackCategories: SnackCategory[] = [
         medium: "Recipe · NYT",
         badge: "Bake",
         badgeSub: "COOKIES",
+        title: "Gingerbread Cookies",
+        by: "NYT Cooking",
+        description:
+          "Spiced gingerbread for a holiday baking afternoon. Cut out your favorite shapes and make a little mess.",
+        cta: "Open gift recipe",
+        href: "https://cooking.nytimes.com/recipes/1015813-gingerbread-cookies?unlocked_article_code=1.YFE.9b0F.mojS9Zhgha6_&smid=share-url",
+      },
+      {
+        medium: "Recipe",
+        badge: "Bake",
+        badgeSub: "COOKIES",
+        title: "Candy Bar Cookies",
+        by: "The Homemade Hostess · Substack",
+        description:
+          "A candy-bar-inspired cookie for anyone who likes a little extra sweetness in their holiday baking.",
+        cta: "Get recipe",
+        href: "https://thehomemadehostess.substack.com/p/candy-bar-cookies",
+      },
+      {
+        medium: "Recipe",
+        badge: "Bake",
+        badgeSub: "COOKIES",
+        title: "My Perfect Peanut Butter Blossoms",
+        by: "Sohla El-Waylly · Substack",
+        description:
+          "Sohla’s take on the classic peanut butter blossom. A little nostalgia for the cookie tin.",
+        cta: "Get recipe",
+        href: "https://sohla.substack.com/p/my-perfect-peanut-butter-blossoms",
+      },
+      {
+        medium: "Recipe · NYT",
+        badge: "Bake",
+        badgeSub: "COOKIES",
         title: "Pistachio Snowballs",
         by: "NYT Cooking",
         description:
-          "Little pistachio treats dusted in powdered sugar, just right for a winter cookie tin. NYT Cooking subscription may be required.",
-        cta: "View NYT recipe",
-        href: "https://cooking.nytimes.com/recipes/795627659-pistachio-snowballs",
+          "Little pistachio treats dusted in powdered sugar, just right for a winter cookie tin. Gift link provided; availability may change.",
+        cta: "Open gift recipe",
+        href: "https://cooking.nytimes.com/recipes/795627659-pistachio-snowballs?unlocked_article_code=1.YFE.m9Rl.Xdd9wdcrrJBU&smid=share-url",
       },
       {
         medium: "Recipe video",
@@ -118,6 +152,17 @@ export const snackCategories: SnackCategory[] = [
     color: "#1F5A73",
     tint: "#BFD9E2",
     items: [
+      {
+        medium: "Drink recipe",
+        badge: "Sip",
+        badgeSub: "HOT DRINK",
+        title: "Hōjichai",
+        by: "Julia Momose · Bon Appétit",
+        description:
+          "Roasted Japanese green tea meets toasted cardamom, star anise, cinnamon and pink peppercorns.",
+        cta: "Get recipe",
+        href: "https://www.bonappetit.com/recipe/hojichai",
+      },
       {
         medium: "Drink recipe",
         badge: "Sip",
@@ -182,6 +227,50 @@ export const snackCategories: SnackCategory[] = [
     color: "#A8322C",
     tint: "#F4D9C8",
     items: [
+      {
+        medium: "Recipe · NYT",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Potatoes au Gratin",
+        by: "NYT Cooking",
+        description:
+          "A dish of potatoes baked until golden. Just the thing for a cozy holiday table.",
+        cta: "Open gift recipe",
+        href: "https://cooking.nytimes.com/recipes/12831-potatoes-au-gratin?unlocked_article_code=1.YFE.IvIz.gEwTxadVuiBB&smid=share-url",
+      },
+      {
+        medium: "Recipe · NYT",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Crispy Chicken Thighs With Melty Leeks and Peas",
+        by: "NYT Cooking",
+        description:
+          "Crispy chicken, soft leeks and bright green peas make a comforting winter dinner.",
+        cta: "Open gift recipe",
+        href: "https://cooking.nytimes.com/recipes/778706490-crispy-chicken-thighs-with-melty-leeks-and-peas?unlocked_article_code=1.YFE.yUD0.wvxg-3vwRzcA&smid=share-url",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Honeynut Squash and Leek Mac and Cheese",
+        by: "Hochaberger · Substack",
+        description:
+          "A seasonal spin on macaroni and cheese with honeynut squash and leeks.",
+        cta: "Get recipe",
+        href: "https://hochaberger.substack.com/p/honeynut-squash-and-leek-mac-and",
+      },
+      {
+        medium: "Recipe",
+        badge: "Cook",
+        badgeSub: "SAVORY",
+        title: "Mushroom and Leek Galette with Gorgonzola",
+        by: "America’s Test Kitchen",
+        description:
+          "A rustic savory pastry filled with mushrooms, leeks and Gorgonzola. Subscription may be required.",
+        cta: "Get recipe",
+        href: "https://www.americastestkitchen.com/recipes/6773-mushroom-and-leek-galette-with-gorgonzola",
+      },
       {
         medium: "Recipe video",
         badge: "Cook",
@@ -310,6 +399,17 @@ export const snackCategories: SnackCategory[] = [
     color: "#9A3A5C",
     tint: "#E9B9BE",
     items: [
+      {
+        medium: "Drink recipe",
+        badge: "Mix",
+        badgeSub: "DRINK",
+        title: "Sparkling Tangawizi",
+        by: "Zaynab Issa · Bon Appétit",
+        description:
+          "An East African-inspired ginger soda with fresh lime, fiery ginger syrup and sparkling water.",
+        cta: "Get recipe",
+        href: "https://www.bonappetit.com/recipe/sparkling-tangawizi",
+      },
       {
         medium: "Drink recipe",
         badge: "Mix",
