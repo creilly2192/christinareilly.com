@@ -63,7 +63,7 @@ export const snackCategories: SnackCategory[] = [
         by: "NYT Cooking",
         description:
           "Spiced gingerbread for a holiday baking afternoon. Cut out your favorite shapes and make a little mess.",
-        cta: "Open gift recipe",
+        cta: "Open recipe",
         href: "https://cooking.nytimes.com/recipes/1015813-gingerbread-cookies?unlocked_article_code=1.YFE.9b0F.mojS9Zhgha6_&smid=share-url",
       },
       {
@@ -96,7 +96,7 @@ export const snackCategories: SnackCategory[] = [
         by: "NYT Cooking",
         description:
           "Little pistachio treats dusted in powdered sugar, just right for a winter cookie tin. Gift link provided; availability may change.",
-        cta: "Open gift recipe",
+        cta: "Open recipe",
         href: "https://cooking.nytimes.com/recipes/795627659-pistachio-snowballs?unlocked_article_code=1.YFE.m9Rl.Xdd9wdcrrJBU&smid=share-url",
       },
       {
@@ -235,7 +235,7 @@ export const snackCategories: SnackCategory[] = [
         by: "NYT Cooking",
         description:
           "A dish of potatoes baked until golden. Just the thing for a cozy holiday table.",
-        cta: "Open gift recipe",
+        cta: "Open recipe",
         href: "https://cooking.nytimes.com/recipes/12831-potatoes-au-gratin?unlocked_article_code=1.YFE.IvIz.gEwTxadVuiBB&smid=share-url",
       },
       {
@@ -246,7 +246,7 @@ export const snackCategories: SnackCategory[] = [
         by: "NYT Cooking",
         description:
           "Crispy chicken, soft leeks and bright green peas make a comforting winter dinner.",
-        cta: "Open gift recipe",
+        cta: "Open recipe",
         href: "https://cooking.nytimes.com/recipes/778706490-crispy-chicken-thighs-with-melty-leeks-and-peas?unlocked_article_code=1.YFE.yUD0.wvxg-3vwRzcA&smid=share-url",
       },
       {
@@ -418,7 +418,7 @@ export const snackCategories: SnackCategory[] = [
         by: "Daniela Galarza · NYT Cooking · Puerto Rico",
         description:
           "A creamy coconut Christmas drink and a much-loved Puerto Rican holiday tradition. Contains alcohol.",
-        cta: "Open gift recipe",
+        cta: "Open recipe",
         href: "https://cooking.nytimes.com/recipes/1020695-coquito?unlocked_article_code=1.YFE.1bpJ.mZVWA7zQuAwO&smid=share-url",
       },
       {

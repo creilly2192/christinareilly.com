@@ -11,10 +11,6 @@ import SnackLights from "./SnackLights/SnackLights.astro";
 import SnackMachine from "./SnackMachine/SnackMachine.astro";
 import SnackPrizes from "./SnackPrizes/SnackPrizes.astro";
 import { snackCategories } from "../../data/snacks";
-
-// Sister shops linked in the footer (the same projects as on /projects).
-const trioHref = "https://trioreads.netlify.app/app";
-const albumLogHref = "https://www.albumlog.app";
 ---
 
 <div class="internet-snacks">
@@ -71,10 +67,7 @@ const albumLogHref = "https://www.albumlog.app";
     <p class="internet-snacks__footer-text">
       Stocked by{" "}
       <a class="internet-snacks__footer-link" href="/">Christina Reilly</a>
-      {" "}· a small experiment, restocked seasonally · sister shops:{" "}
-      <a class="internet-snacks__footer-link" href={trioHref}>Trio</a>
-      {" "}&amp;{" "}
-      <a class="internet-snacks__footer-link" href={albumLogHref}>Album Log</a>
+      {" "}· a small experiment, restocked seasonally
     </p>
   </footer>
 </div>
