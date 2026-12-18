@@ -1,0 +1,156 @@
+---
+// A rare find's reveal: shown in place of the coupon when the machine drops
+// a rare pack instead of the slot's snack (see `rareFinds` in
+// src/data/snacks.ts). Ported from the design canvas's Rare component; only
+// the coal and fortune cookie finds are built.
+//
+// JS only: it starts `hidden` and stays hidden without JS (the rare finds
+// are surprises, not part of the plain coupon list). The page script
+// (InternetSnacks/machine.ts) finds each one by `data-rare`, focuses its
+// `.snack-rare__title` when it's revealed, and listens for
+// `.snack-rare__back`.
+//
+// Headings: the "Rare find · 1 in 25" line is the h2 (the same level as the
+// coupon list's category headings), the find's title an h3.
+import { rareFinds } from "../../../data/snacks";
+import type { RareKind } from "../../../data/snacks";
+
+type Props = {
+  kind: RareKind;
+};
+
+const { kind } = Astro.props;
+const { coal, fortune } = rareFinds;
+const odds = rareFinds[kind].odds;
+const headingId = `snack-rare-${kind}`;
+---
+
+<section
+  class:list={["snack-rare", `snack-rare--${kind}`]}
+  data-rare={kind}
+  aria-labelledby={headingId}
+  hidden
+>
+  <h2 class="snack-rare__header" id={headingId}>
+    <svg class="snack-rare__star" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+      ></path>
+    </svg>
+    {`Rare find · 1 in ${odds}`}
+    <svg class="snack-rare__star" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0L14.5 9.5 24 12 14.5 14.5 12 24 9.5 14.5 0 12 9.5 9.5Z"
+      ></path>
+    </svg>
+  </h2>
+
+  {
+    /* ===== Lump of Coal — dark card with a consolation prize ===== */
+    kind === "coal" && (
+      <div class="snack-rare__card">
+        <p class="snack-rare__tease">
+          <s class="snack-rare__struck">Prize inside!</s>{" "}
+          <span class="snack-rare__aside">sort of</span>
+        </p>
+        <svg class="snack-rare__coal" viewBox="0 0 100 80" aria-hidden="true">
+          <polygon
+            points="8,48 20,20 46,8 74,14 94,38 88,64 60,76 26,72"
+            fill="#141110"
+          />
+          <polygon points="20,20 46,8 50,34 28,44" fill="#4D4744" />
+          <polygon points="50,34 74,14 94,38 66,46" fill="#3A3532" />
+          <polygon points="28,44 50,34 66,46 60,76 26,72" fill="#1E1B19" />
+          <path
+            d="M28 22L42 15M60 20L70 18"
+            stroke="#8A837E"
+            stroke-width="2"
+          />
+        </svg>
+        <div class="snack-rare__intro">
+          <h3 class="snack-rare__title" tabindex="-1">
+            A lump of coal.
+          </h3>
+          <p class="snack-rare__text">
+            You’ve been a little bit naughty. As a consolation, please enjoy the
+            internet’s least exciting recipe.
+          </p>
+        </div>
+        <div class="snack-rare__prize">
+          <p class="snack-rare__kicker">Consolation prize</p>
+          <p class="snack-rare__prize-title">{coal.title}</p>
+          <p class="snack-rare__by">{coal.by}</p>
+          <p class="snack-rare__prize-text">{coal.description}</p>
+        </div>
+        <div class="snack-rare__actions">
+          <a
+            class="snack-rare__cta"
+            href={coal.href}
+            target="_blank"
+            rel="noopener"
+          >
+            {coal.cta}
+            <span class="snack-rare__hidden">
+              {`, ${coal.title}, opens in a new tab`}
+            </span>
+          </a>
+          <button type="button" class="snack-rare__back">
+            Back to the machine
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    /* ===== Fortune Cookie — cracked cookie and its slip, no link ===== */
+    kind === "fortune" && (
+      <div class="snack-rare__fortune">
+        <svg
+          class="snack-rare__cookie"
+          viewBox="0 0 200 100"
+          aria-hidden="true"
+        >
+          <path
+            d="M18 72C14 42 38 20 68 22C82 24 90 34 90 46L82 52L88 60L80 66C64 62 38 64 18 72Z"
+            fill="#E2B56A"
+          />
+          <path
+            d="M80 66C64 62 38 64 18 72M90 46C80 40 66 40 58 48"
+            fill="none"
+            stroke="#B8853A"
+            stroke-width="3"
+          />
+          <path
+            d="M182 72C186 42 162 20 132 22C118 24 110 34 110 46L118 50L112 58L120 66C136 62 162 64 182 72Z"
+            fill="#E2B56A"
+          />
+          <path
+            d="M120 66C136 62 162 64 182 72M110 46C120 40 134 40 142 48"
+            fill="none"
+            stroke="#B8853A"
+            stroke-width="3"
+          />
+          <circle cx="94" cy="84" r="3" fill="#D9A95C" />
+          <circle cx="104" cy="88" r="2" fill="#D9A95C" />
+          <circle cx="112" cy="82" r="2.5" fill="#D9A95C" />
+        </svg>
+        <div class="snack-rare__slip">
+          <h3 class="snack-rare__title" tabindex="-1">
+            Your fortune for 2027
+          </h3>
+          <p class="snack-rare__fortune-text">{fortune.fortune}</p>
+          <p class="snack-rare__numbers">
+            <span>Lucky numbers</span> <span>{fortune.luckyNumbers}</span>
+          </p>
+        </div>
+        <p class="snack-rare__note">{fortune.note}</p>
+        <button type="button" class="snack-rare__back">
+          Back to the machine
+        </button>
+      </div>
+    )
+  }
+</section>
+
+<style lang="scss">
+  @use "./SnackRare.scss";
+</style>

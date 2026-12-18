@@ -1,0 +1,30 @@
+/* ===== INTERNET SNACKS RESET =====
+   The same minimal reset as the main site's src/styles/_reset.scss, kept
+   separate so this page doesn't load any of CR's global CSS. Page-level
+   typography/colors are left for the component styles. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+// Page-wide focus ring: Lodge green, well over 3:1 on the cream wallpaper
+// and coupon paper. Global (not in a component) so it reaches every
+// component's controls; the machine overrides it with LED amber for its
+// dark surfaces.
+:focus-visible {
+  outline: 3px solid var(--snack-color-accent);
+  outline-offset: 3px;
+}
+
+// The script shows and hides parts of the page with the `hidden` attribute
+// (the machine, the coupons, the JS-only extras). Any `display` a component
+// sets would otherwise beat the browser's own `[hidden] { display: none }`
+// and make hidden things show up, so `hidden` always wins on this page.
+[hidden] {
+  display: none !important;
+}

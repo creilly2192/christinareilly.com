@@ -1,0 +1,73 @@
+// String of lights — ported from the design canvas (Claude wrote these at
+// Christina's request, like the rest of the snack CSS). Positions, tilts
+// and colors come from SnackLights.astro as inline custom properties.
+
+// Same breakpoint as the page's one-column layout (InternetSnacks.scss).
+$narrow: 40rem;
+
+.snack-lights {
+  // Centered across the top, just under the candy stripe; the page clips
+  // whatever runs past the edges (overflow-x: clip on .internet-snacks).
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: var(--lights-width);
+  height: 90px;
+  margin-left: calc(var(--lights-width) / -2);
+  pointer-events: none;
+
+  &--narrow {
+    display: none;
+  }
+
+  @media (width < $narrow) {
+    &--wide {
+      display: none;
+    }
+
+    &--narrow {
+      display: block;
+    }
+  }
+
+  &__wire {
+    position: absolute;
+    inset: 0;
+
+    path {
+      fill: none;
+      stroke: #5a4a40;
+      stroke-width: 1.2;
+      opacity: 0.7;
+    }
+  }
+
+  // Hangs from the wire at its top center, tilted to the wire's slope.
+  &__bulb {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 10px;
+    margin-left: -5px;
+    transform-origin: 50% 0;
+    rotate: var(--bulb-rotate);
+  }
+
+  &__cap {
+    width: 5px;
+    height: 5px;
+    background: #6b5b50;
+    border-radius: 1px;
+  }
+
+  &__glass {
+    width: 9px;
+    height: 13px;
+    background: var(--bulb-color);
+    border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+    box-shadow:
+      0 0 8px var(--bulb-glow),
+      inset -2px -2px 0 rgb(0 0 0 / 12%);
+  }
+}

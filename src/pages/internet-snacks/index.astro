@@ -1,0 +1,11 @@
+---
+// /internet-snacks/ — the holiday vending machine. Uses its own layout
+// (SnacksLayout), not BaseLayout, so it shares nothing visual with the rest
+// of christinareilly.com. Stock lives in src/data/snacks.ts.
+import SnacksLayout from "../../layouts/SnacksLayout.astro";
+import InternetSnacks from "../../components/InternetSnacks/InternetSnacks.astro";
+---
+
+<SnacksLayout>
+  <InternetSnacks />
+</SnacksLayout>
