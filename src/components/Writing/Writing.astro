@@ -1,0 +1,81 @@
+---
+// Homepage Writing section: the latest posts from Tabbed Out, pulled from
+// the Substack feed at build time (see lib/substack.ts). The daily scheduled
+// build picks up new posts. Ported from the "index — 90s edition" design's
+// WritingSection, list layout.
+import Icon from "../Icon/Icon.astro";
+import { getLatestPosts } from "../../lib/substack";
+
+const SUBSTACK_HOME = "https://tabbedout.substack.com";
+const PUBLICATION_NAME = "Tabbed Out";
+
+const posts = await getLatestPosts(3);
+
+// Each row's color (its dot, plus the title underline and arrow on hover)
+// cycles through the card colors, in the design's order.
+const ROW_COLORS = ["blush", "sea", "matcha"] as const;
+const rowColor = (index: number) => ROW_COLORS[index % ROW_COLORS.length];
+---
+
+<section class="section section-writing" aria-labelledby="writing-heading">
+  <div class="container">
+    <div class="writing__header">
+      <h2 id="writing-heading" class="writing__heading">
+        Writing<span class="color-blush">.</span>
+      </h2>
+      <a href={SUBSTACK_HOME} class="writing__all-link">all posts on Substack</a
+      >
+    </div>
+
+    {
+      /* Explicit spaces around the link — Astro 7 drops line breaks
+        between text and elements. */
+    }
+    <p class="writing__intro">
+      On things I’ve been reading, making and thinking about. From{" "}
+      <a href={SUBSTACK_HOME} class="writing__intro-link">{PUBLICATION_NAME}</a
+      >.
+    </p>
+
+    {
+      // If the feed fetch failed or is empty, the list is left out and the
+      // section is just the heading, intro and links above.
+      posts.length > 0 && (
+        <ul class="writing-list">
+          {posts.map((post, index) => (
+            <li class="writing-list__item">
+              {/* The whole row is one link: dot, title, subtitle and arrow. */}
+              <a
+                href={post.url}
+                class={`writing-list__link writing-list__link--${rowColor(index)}`}
+              >
+                <span class="writing-list__dot" aria-hidden="true" />
+                <span class="writing-list__text">
+                  <span class="writing-list__title">{post.title}</span>
+                  {/* Explicit space so the link's accessible name doesn't
+                      run the title into the subtitle ("Rewiredon"). */}
+                  {post.subtitle && (
+                    <>
+                      {" "}
+                      <span class="writing-list__subtitle">
+                        {post.subtitle}
+                      </span>
+                    </>
+                  )}
+                </span>
+                <span class="writing-list__arrow">
+                  <Icon name="arrow-up-right" size={34} />
+                </span>
+                <span class="visually-hidden"> (on Substack)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>
+
+<style lang="scss">
+  @use "./Writing.scss";
+</style>

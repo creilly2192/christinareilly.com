@@ -4,10 +4,12 @@ import Hero from "../components/Hero/Hero.astro";
 import WorkingList from "../components/WorkingList/WorkingList.astro";
 import { working } from "../data/now/working";
 import Now from "../components/Now/Now.astro";
+import Writing from "../components/Writing/Writing.astro";
 ---
 
 <BaseLayout>
   <Hero slot="hero" />
   <WorkingList items={working} />
+  <Writing />
   <Now />
 </BaseLayout>

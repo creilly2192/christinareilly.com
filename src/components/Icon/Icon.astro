@@ -19,6 +19,7 @@ const ICON_NAMES = [
   "heart",
   "briefcase",
   "arrow-up-right",
+  "menu",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -96,6 +97,8 @@ const glyphs: Record<IconName, Segment[]> = {
     },
   ],
   "arrow-up-right": [{ type: "path", d: "M7 17 17 7M9 7h8v8" }],
+  // Three-line "hamburger" for the header's phone menu button.
+  menu: [{ type: "path", d: "M4 7h16M4 12h16M4 17h16" }],
 };
 ---
 

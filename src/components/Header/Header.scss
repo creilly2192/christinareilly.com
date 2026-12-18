@@ -57,15 +57,36 @@ header {
 }
 
 .header__nav {
+  // ----- Menu button (phones only — shown in the block at the bottom) -----
+  .header__menu-button {
+    display: none;
+  }
+
+  // ----- Link list -----
+  // The list carries `popover` for the phone menu. On wider screens (and in
+  // browsers without popover support) these rules undo the browser's popover
+  // styles so the same list sits inline in the header.
   .header__nav-list {
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 0;
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    row-gap: 0.25rem;
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
 
     .header__nav-list-item {
       .header__nav-list-link {
+        // Never break a label ("reading / log") across lines.
+        white-space: nowrap;
         text-decoration: none;
         color: var(--color-ink-soft);
         position: relative;
@@ -89,6 +110,105 @@ header {
 
         &:hover {
           color: var(--color-link-hover);
+        }
+
+        // Internet snacks: accent color (5.13:1 on paper) with a sparkle
+        // before the label. Hover still darkens it to --color-link-hover.
+        &--snacks {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.375rem;
+          color: var(--color-accent-text);
+        }
+      }
+
+      .header__nav-sparkle {
+        line-height: 1;
+      }
+    }
+  }
+
+  // ----- Phones: the list becomes a popover menu -----
+  // Only where popover is supported; elsewhere the inline list above stays,
+  // wrapping between links if it has to.
+  @supports selector(:popover-open) {
+    @media screen and (max-width: $mobile) {
+      .header__menu-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-block-size: 2.75rem; // 44px tap target
+        padding: 0.375rem 0.875rem;
+        border: 2px solid var(--color-ink);
+        border-radius: 999px;
+        background-color: var(--color-paper);
+        color: var(--color-ink);
+        cursor: pointer;
+        anchor-name: --header-menu-button;
+        transition: background-color 0.3s ease;
+
+        &:hover,
+        &:has(+ .header__nav-list:popover-open) {
+          background-color: var(--color-paper-deep);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--color-link-hover);
+          outline-offset: 3px;
+        }
+      }
+
+      // The open menu: a small card in the hero window's style (ink border,
+      // hard shadow), under the button at the right edge.
+      .header__nav-list {
+        // Closed: the browser hides a popover, but the inline `display: flex`
+        // above would override that, so hide it again here.
+        display: none;
+        // Absolute, not fixed: a popover sits in the top layer, so this
+        // positions it against the page and it scrolls away with the
+        // header instead of staying stuck on screen.
+        position: absolute;
+        // Fallback for browsers without anchor positioning: roughly the
+        // header's height from the top of the page.
+        inset: 4.5rem 1rem auto auto;
+        width: min(80dvw, 16rem);
+        max-block-size: calc(100dvh - 6rem);
+        margin: 0.5rem 0 0;
+        padding: 0.5rem 1.25rem;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 0;
+        border: 2px solid var(--color-ink);
+        border-radius: 0.5rem;
+        background-color: var(--color-paper);
+        box-shadow: 6px 6px 0 var(--color-ink);
+        overflow: auto;
+
+        &:popover-open {
+          display: flex;
+        }
+
+        .header__nav-list-item + .header__nav-list-item {
+          border-top: 1.5px solid var(--color-rule);
+        }
+
+        .header__nav-list-item .header__nav-list-link {
+          display: flex;
+          padding: 0.75rem 0;
+          font-size: 1.125rem;
+
+          // The grow-in underline would sit on the row divider here.
+          &::before {
+            display: none;
+          }
+        }
+      }
+
+      // Anchored under the button where supported, so it follows the
+      // header's real height.
+      @supports (top: anchor(--header-menu-button bottom)) {
+        .header__nav-list {
+          top: anchor(--header-menu-button bottom);
         }
       }
     }
