@@ -1,16 +1,49 @@
+---
+import Icon from "../Icon/Icon.astro";
+---
+
 <header>
   <div class="header__container container">
     <div class="site-mark">
       <a class="site-name__link" href="/">cr</a>
       <span class="site-mark__star" aria-hidden="true">✦</span>
     </div>
-    <nav class="header__nav">
-      <ul class="header__nav-list">
+    <nav class="header__nav" aria-label="Primary">
+      {
+        /* Phones only: opens the link list as a native popover, so Escape,
+          tapping outside and focus order work with no script. Hidden on
+          wider screens, where the list shows inline. */
+      }
+      <button
+        class="header__menu-button"
+        type="button"
+        popovertarget="header-menu"
+        aria-controls="header-menu"
+      >
+        <Icon name="menu" size={22} />
+        <span class="header__menu-label">menu</span>
+      </button>
+      {
+        /* Right after its button, so tabbing from the button goes straight
+          into the open menu. */
+      }
+      <ul id="header-menu" class="header__nav-list" popover="auto">
         <li class="header__nav-list-item">
           <a class="header__nav-list-link" href="/reading-log">reading log</a>
         </li>
         <li class="header__nav-list-item">
           <a class="header__nav-list-link" href="/projects">projects</a>
+        </li>
+        <!-- Seasonal: set apart from the other links with a sparkle and the
+             accent color. -->
+        <li class="header__nav-list-item">
+          <a
+            class="header__nav-list-link header__nav-list-link--snacks"
+            href="/internet-snacks"
+          >
+            <span class="header__nav-sparkle" aria-hidden="true">✦</span>
+            internet snacks
+          </a>
         </li>
       </ul>
     </nav>
