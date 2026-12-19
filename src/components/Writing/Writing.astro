@@ -1,15 +1,13 @@
 ---
-// Homepage Writing section: the latest posts from Tabbed Out, pulled from
-// the Substack feed at build time (see lib/substack.ts). The daily scheduled
-// build picks up new posts. Ported from the "index — 90s edition" design's
+// Homepage Writing section: the latest posts from Tabbed Out, listed by
+// hand in data/writing.ts (newest first). Ported from the "index — 90s edition" design's
 // WritingSection, list layout.
 import Icon from "../Icon/Icon.astro";
-import { getLatestPosts } from "../../lib/substack";
+import { writing } from "../../data/writing";
 
 const SUBSTACK_HOME = "https://tabbedout.substack.com";
-const PUBLICATION_NAME = "Tabbed Out";
 
-const posts = await getLatestPosts(3);
+const posts = writing.slice(0, 3);
 
 // Each row's color (its dot, plus the title underline and arrow on hover)
 // cycles through the card colors, in the design's order.
@@ -27,19 +25,13 @@ const rowColor = (index: number) => ROW_COLORS[index % ROW_COLORS.length];
       >
     </div>
 
-    {
-      /* Explicit spaces around the link — Astro 7 drops line breaks
-        between text and elements. */
-    }
     <p class="writing__intro">
-      On things I’ve been reading, making and thinking about. From{" "}
-      <a href={SUBSTACK_HOME} class="writing__intro-link">{PUBLICATION_NAME}</a
-      >.
+      On things I’ve been reading, making and thinking about.
     </p>
 
     {
-      // If the feed fetch failed or is empty, the list is left out and the
-      // section is just the heading, intro and links above.
+      // With no posts listed, the list is left out and the section is just
+      // the heading, intro and links above.
       posts.length > 0 && (
         <ul class="writing-list">
           {posts.map((post, index) => (
