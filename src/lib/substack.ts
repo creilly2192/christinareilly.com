@@ -7,6 +7,21 @@ import { XMLParser } from "fast-xml-parser";
 
 const SUBSTACK_FEED_URL = "https://tabbedout.substack.com/feed";
 
+// Substack's bot protection can turn away requests that don't look like a
+// feed reader, which is what happened from GitHub's build servers (the
+// section went live with no posts while the same fetch worked locally).
+// Send a normal User-Agent and say we want RSS.
+const FETCH_HEADERS = {
+  "User-Agent":
+    "Mozilla/5.0 (compatible; RSS reader; +https://christinareilly.com)",
+  Accept: "application/rss+xml, application/xml;q=0.9, */*;q=0.8",
+};
+
+// Fail-soft, but not silent: log why the list came back empty, so the
+// GitHub Actions build log says what went wrong.
+const warn = (reason: string) =>
+  console.warn(`[substack] no posts for the Writing section: ${reason}`);
+
 export type SubstackPost = {
   title: string;
   subtitle: string;
@@ -37,13 +52,22 @@ const toIsoDate = (value: unknown): string | null => {
 
 export async function getLatestPosts(limit = 3): Promise<SubstackPost[]> {
   try {
-    const res = await fetch(SUBSTACK_FEED_URL);
-    if (!res.ok) return [];
+    const res = await fetch(SUBSTACK_FEED_URL, { headers: FETCH_HEADERS });
+    if (!res.ok) {
+      warn(`feed responded ${res.status} ${res.statusText}`);
+      return [];
+    }
 
     const data: unknown = parser.parse(await res.text());
-    if (!isRecord(data) || !isRecord(data.rss)) return [];
+    if (!isRecord(data) || !isRecord(data.rss)) {
+      warn("response wasn't an RSS feed");
+      return [];
+    }
     const { channel } = data.rss;
-    if (!isRecord(channel) || !Array.isArray(channel.item)) return [];
+    if (!isRecord(channel) || !Array.isArray(channel.item)) {
+      warn("feed has no posts");
+      return [];
+    }
 
     const posts: SubstackPost[] = [];
     // The feed lists posts newest first, so the first valid ones win.
@@ -64,7 +88,8 @@ export async function getLatestPosts(limit = 3): Promise<SubstackPost[]> {
       });
     }
     return posts;
-  } catch {
+  } catch (error) {
+    warn(error instanceof Error ? error.message : String(error));
     return [];
   }
 }
