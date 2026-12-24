@@ -2,19 +2,20 @@ import type { ReadingItem } from "./now.types";
 
 export const reading: ReadingItem[] = [
   {
-    title: "The Night Circus",
-    author: "Erin Morgenstern",
+    title: "The Haunting of Hill House",
+    author: "Shirley Jackson",
     status: "current",
-    year_published: 2011,
-    note: "A magical novel about a competition between two young illusionists.",
-    cover: "the-night-circus-gr.webp",
+    year_published: 1959,
+    note: "A classic gothic horror novel about a group of people investigating a haunted house.",
+    cover: "haunting-of-hill-house-gr.webp",
     goodreadsLink:
-      "https://www.goodreads.com/en/book/show/9361589-the-night-circus",
+      "https://www.goodreads.com/book/show/89717.The_Haunting_of_Hill_House",
   },
   {
     title: "The House of Mirth",
     author: "Edith Wharton",
-    status: "current",
+    status: "finished",
+    returned: "December 20, 2026",
     year_published: 1905,
     note: "A novel about the life of a young woman in the upper class of New York society.",
     cover: "house-of-mirth-gr.webp",
